@@ -54,8 +54,16 @@ public final class NeoForgeChecks {
         }
 
         var dispatcher = new CommandDispatcher<CommandSourceStack>();
-        var commandContext = CommandBuildContext.simple(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY),
-                net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS);
+        var flags = net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS;
+        CommandBuildContext commandContext;
+        try {
+            commandContext = (CommandBuildContext) CommandBuildContext.class
+                    .getMethod("simple", net.minecraft.world.flag.FeatureFlagSet.class).invoke(null, flags);
+        } catch (NoSuchMethodException olderBuildContext) {
+            commandContext = (CommandBuildContext) CommandBuildContext.class
+                    .getMethod("simple", net.minecraft.core.HolderLookup.Provider.class, net.minecraft.world.flag.FeatureFlagSet.class)
+                    .invoke(null, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), flags);
+        }
         NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(dispatcher, Commands.CommandSelection.ALL, commandContext));
         var command = dispatcher.getRoot().getChild("biblioteca");
         if (command == null || command.getChild("looping") == null || command.getChild("sky_light") == null
@@ -90,7 +98,7 @@ public final class NeoForgeChecks {
         SeamChecks.run(client && !noRender);
         SkyChecks.run();
         CommandChecks.run();
-        boolean currentRenderer = System.getProperty("biblioteca.validation.minecraft").equals("26.3");
+        boolean currentRenderer = Boolean.getBoolean("biblioteca.validation.renderPearl");
         if (currentRenderer) {
             BuiltInRegistries.REGISTRY.forEach(registry -> reloadEmptyTags(registry));
             var checks = Class.forName("babel.biblioteca.validation.main100.SeamChecks");

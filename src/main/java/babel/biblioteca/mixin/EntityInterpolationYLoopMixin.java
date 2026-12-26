@@ -82,7 +82,12 @@ public abstract class EntityInterpolationYLoopMixin {
         // A new packet may append steps while the previous path is still buffered in another
         // period. Continue in that path's frame; choosing the already-folded entity row here
         // would put a whole-period jump between the two batches.
-        if (this.interpolationHandler.hasActiveInterpolation()) {
+        boolean continuePath = this.interpolationHandler.hasActiveInterpolation();
+        //? if >=26.4 {
+        /*// Vanilla discards queued steps and starts at the entity for an immediate path.
+        if (path instanceof PositionPath.Stepped stepped && stepped.startImmediately()) continuePath = false;
+        *///?}
+        if (continuePath) {
             PositionAndRotation target = this.interpolationHandler.target();
             if (target != null) currentY = target.position().y;
         }
@@ -108,7 +113,11 @@ public abstract class EntityInterpolationYLoopMixin {
                 Vec3 end = stepped.endPosition();
                 double foldedEnd = SeamPositions.foldToward(end.y, reference, period);
                 moved |= foldedEnd != end.y;
+                //? if >=26.4 {
+                /*yield moved ? new PositionPath.Stepped(new Vec3(end.x, foldedEnd, end.z), steps, stepped.startImmediately()) : path;
+                *///?} else {
                 yield moved ? new PositionPath.Stepped(new Vec3(end.x, foldedEnd, end.z), steps) : path;
+                //?}
             }
         };
     }

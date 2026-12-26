@@ -12,7 +12,16 @@ import java.util.List;
 
 @Mixin(DebugScreenOverlay.class)
 public abstract class DebugOverlayYLoopMixin {
-    //? if >=1.21.9 {
+    //? if >=26.4 {
+    /*@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isOverlayVisible()Z"))
+    private boolean biblioteca$addDebugGroup(boolean visible,
+            @Local net.minecraft.client.gui.components.debug.DebugScreenDisplayer displayer) {
+        if (visible) displayer.addToGroup(net.minecraft.client.gui.components.debug.DebugGroups.POSITION,
+                ClientDiagnostics.append(List.of()));
+        return visible;
+    }
+    *///?} else if >=1.21.9 {
     @ModifyVariable(
             //? if >=26.1 {
             method = "extractLines",

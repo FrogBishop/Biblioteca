@@ -23,6 +23,7 @@
     "RendererDraw9Mixin",
     "RendererDraw10Mixin",
     "RendererDraw11Mixin",
+    "RendererWaterMaskDrawMixin",
     "CloudDraw7Mixin",
     "CloudDraw6Mixin",
     "CloudDraw9Mixin",

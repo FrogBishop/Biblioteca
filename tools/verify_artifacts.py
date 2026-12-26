@@ -27,6 +27,8 @@ def inspect(version, no_render, mod_version, artifact_dir=None):
         assert meta['version'] == f'{mod_version}+{version}{suffix}', (file, 'version')
         assert meta['depends']['minecraft'] == ('1.16-alpha.20.13.inf' if infinite else version), (file, 'unsafe Minecraft range')
         assert meta['depends']['java'] == f'>={java}', (file, 'Java version')
+        minimum_loader = CONFIG[version]['deps'].get('min_fabric_loader', CONFIG['deps']['min_fabric_loader'])
+        assert meta['depends']['fabricloader'] == '>=' + minimum_loader, (file, 'Fabric Loader version')
         api_version = CONFIG[version]['deps']['fabric_api']
         with zipfile.ZipFile(ROOT / '.gradle/fabric-api' / api_version / 'fabric-api.jar') as api:
             api_id = json.loads(api.read('fabric.mod.json'))['id']
@@ -59,6 +61,10 @@ def inspect(version, no_render, mod_version, artifact_dir=None):
             refmap = json.loads(jar.read('biblioteca.refmap.json'))
             assert refmap['mappings'], (file, 'empty refmap')
             assert 'net/minecraft/class_' in json.dumps(refmap), (file, 'refmap not intermediary')
+            if node < (1, 17):
+                field = 'Lnet/minecraft/world/level/pathfinder/BlockPathTypes;OPEN:Lnet/minecraft/world/level/pathfinder/BlockPathTypes;'
+                selector = refmap['mappings']['babel/biblioteca/mixin/LegacyWalkNodeEvaluatorYLoopMixin'][field]
+                assert re.fullmatch(r'Lnet/minecraft/class_\d+;field_\d+:Lnet/minecraft/class_\d+;', selector), (file, 'unresolvable pathfinding field', selector)
         if no_render:
             core = UI_AUDIO | {'ProjectileUtilYLoopMixin'}
             if infinite:

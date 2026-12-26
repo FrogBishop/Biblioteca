@@ -24,7 +24,11 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * <p>Every caller funnels through the four-argument {@code setLookAt}, including the entity and
  * vector overloads, so one hook covers mob AI, goals and scripted look commands.
  */
+//? if >=26.4 {
+/*@Mixin(net.minecraft.world.entity.ai.control.StandardLookControl.class)
+*///?} else {
 @Mixin(LookControl.class)
+//?}
 public abstract class LookControlYLoopMixin {
 
     @Shadow @Final protected Mob mob;

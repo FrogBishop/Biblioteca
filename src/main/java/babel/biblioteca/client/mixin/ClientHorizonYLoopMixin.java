@@ -9,12 +9,21 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The lower-sky disc has no boundary-relative horizon in a periodic dimension. */
-//? if >=1.16 {
+//? if >=26.4 {
+/*@Mixin(net.minecraft.client.renderer.SkyRenderer.class)
+*///?} else if >=1.16 {
 @Mixin(ClientLevel.ClientLevelData.class)
 //?} else {
 /*@Mixin(ClientLevel.class)
 *///?}
 public abstract class ClientHorizonYLoopMixin {
+    //? if >=26.4 {
+    /*// A periodic dimension has no underside. Vanilla still chooses the atmospheric or underwater occluder.
+    @Inject(method = "isBelowMinY", at = @At("HEAD"), cancellable = true)
+    private void biblioteca$periodicHorizon(float partialTick, ClientLevel level, CallbackInfoReturnable<Boolean> cir) {
+        if (LoopingRegistry.isLooping(level)) cir.setReturnValue(false);
+    }
+    *///?} else {
     @Inject(method = "getHorizonHeight", at = @At("HEAD"), cancellable = true)
     private void biblioteca$noLowerSkyDisc(CallbackInfoReturnable<Double> cir) {
         ClientLevel level = Minecraft.getInstance().level;
@@ -27,4 +36,5 @@ public abstract class ClientHorizonYLoopMixin {
             cir.setReturnValue(Double.NEGATIVE_INFINITY);
         }
     }
+    //?}
 }

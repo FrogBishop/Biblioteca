@@ -14,6 +14,7 @@ plugins {
 
 val minecraftVersion = sc.current.project
 val infiniteSnapshot = minecraftVersion == "20w14infinite"
+val fabricLoaderVersion = sc.properties["deps.fabric_loader"] as String
 
 version = "${property("mod.version")}+${minecraftVersion}"
 base.archivesName = property("mod.id") as String
@@ -62,6 +63,12 @@ repositories {
 // mixins are remapped to intermediary names inside the jar. The 26.1+ nodes are
 // unobfuscated and do not need one.
 if (sc.current.parsed < "26.1") {
+    // The 0.17.5 annotation processor emits field selectors such as "field_7{,1}"
+    // in intermediary refmaps. The 1.16.5 pathfinding slice then fails to resolve.
+    // Keep the previous refmap writer on javac's processor path only.
+    configurations.annotationProcessor {
+        resolutionStrategy.force("net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7")
+    }
     loom {
         mixin {
             // Loom 1.18 no longer enables the mixin AP implicitly; the
@@ -124,7 +131,7 @@ dependencies {
     // Official mappings on obfuscated versions; a no-op from 26.1 on.
     loomx.applyMojangMappings()
 
-    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
+    modImplementation("net.fabricmc:fabric-loader:$fabricLoaderVersion")
     if (minecraftVersion == "1.16.5") {
         modCompileOnly("maven.modrinth:sodium:mc1.16.5-0.2.0")
     }
@@ -155,9 +162,12 @@ java {
 // Mixin would otherwise fail to load the class.
 @Suppress("UNCHECKED_CAST")
 val sources263 = groovy.json.JsonSlurper().parse(rootProject.file("gradle/26.3-sources.json")) as Map<String, List<String>>
-val excludedServerMixins = if (minecraftVersion == "26.3") {
+val excludedServerMixins = if (sc.current.parsed >= "26.3") {
+    val selected = sources263.getValue("mixins").toMutableSet()
+    // Item frames inherit HangingEntity's already-hooked box recalculation from 26.4.
+    if (sc.current.parsed >= "26.4") selected.remove("ItemFrameYLoopMixin")
     rootProject.fileTree("src/main/java/babel/biblioteca/mixin").matching { include("*.java") }
-        .files.map { it.nameWithoutExtension }.toSet() - sources263.getValue("mixins").toSet()
+        .files.map { it.nameWithoutExtension }.toSet() - selected
 } else buildSet {
     if (infiniteSnapshot) add("BlockCollisionsYLoopMixin")
     else addAll(listOf("InfiniteBlockCollisionsMixin", "InfinitePlayerJoinMixin"))
@@ -240,7 +250,7 @@ if (excludedServerMixins.isNotEmpty()) {
 
 // A single selection drives both compilation and runtime registration. No absent
 // renderer hook is hidden by require=0, and unselected implementations are not packaged.
-val clientCoreMixins = if (minecraftVersion == "26.3") sources263.getValue("clientCore").toSet() else buildSet {
+val clientCoreMixins = if (sc.current.parsed >= "26.3") sources263.getValue("clientCore").toSet() else buildSet {
     if (infiniteSnapshot) addAll(listOf("InfiniteDisconnectMixin", "InfiniteIntegratedServerMixin"))
     // Earlier subtitles have no audibility gate; the sound engine already gates their events.
     if (sc.current.parsed >= "1.20.3") add("SubtitleDistanceYLoopMixin")
@@ -256,7 +266,7 @@ val clientCoreMixins = if (minecraftVersion == "26.3") sources263.getValue("clie
     if (sc.current.parsed >= "1.21.2") add("ClientPacketListenerYLoopMixin")
     if (sc.current.parsed < "26.1") add("LegacyInteractionLocationYLoopMixin")
 }
-val selectedClientMixins = if (minecraftVersion == "26.3") sources263.getValue("client").toSet() else buildSet {
+val selectedClientMixins = if (sc.current.parsed >= "26.3") sources263.getValue("client").toSet() else buildSet {
     addAll(clientCoreMixins)
     addAll(listOf("OptionsSubScreenAccessor", "VideoSettingsScreenMixin"))
     if (sc.current.parsed < "1.21.2") add("LegacyLeashRenderYLoopMixin")
@@ -345,7 +355,7 @@ tasks.processResources {
         "fabric_api_id" to apiId,
         "version" to project.version.toString(),
         "minecraft" to (sc.properties["mod.mc_compat"] as String),
-        "loader" to (project.property("deps.fabric_loader") as String),
+        "loader" to (sc.properties["deps.min_fabric_loader"] as String),
         "java" to requiredJava.majorVersion,
     )
     inputs.properties(props)

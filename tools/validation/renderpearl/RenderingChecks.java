@@ -200,7 +200,7 @@ public final class RenderingChecks {
         checkedQuads += index;
     }
 
-    private static void verifyUnknownMesh(LoopingTranslucency renderer) {
+    private static void verifyUnknownMesh(LoopingTranslucency renderer) throws ReflectiveOperationException {
         Buffer vertex = new Buffer(128, GpuBuffer.USAGE_VERTEX, false);
         Buffer indices = new Buffer(128, GpuBuffer.USAGE_INDEX, false);
         IndexedDraw original = new IndexedDraw(6, 1, 4, 20, 0);
@@ -245,7 +245,14 @@ public final class RenderingChecks {
     }
 
     private static long key(int x, int y, int z) { return SectionPos.asLong(x >> 4, y >> 4, z >> 4); }
-    private static ChunkSectionInfo info(int x, int y, int z) { return new ChunkSectionInfo(x, y, z, 1.0F); }
+    private static ChunkSectionInfo info(int x, int y, int z) throws ReflectiveOperationException {
+        try {
+            return ChunkSectionInfo.class.getConstructor(int.class, int.class, int.class, float.class, int.class, int.class)
+                    .newInstance(x, y, z, 1.0F, 32, 64);
+        } catch (NoSuchMethodException oldConstructor) {
+            return ChunkSectionInfo.class.getConstructor(int.class, int.class, int.class, float.class).newInstance(x, y, z, 1.0F);
+        }
+    }
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
     private static void set(Object object, String name, Object value) throws Exception {
         Field field = object.getClass().getDeclaredField(name);

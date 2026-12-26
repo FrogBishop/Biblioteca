@@ -225,15 +225,16 @@ public final class SeamChecks {
         Field field = Entity.class.getDeclaredField("interpolationHandler"); field.setAccessible(true); field.set(entity, handler);
         Class<?> stepType = Class.forName("net.minecraft.world.entity.PositionStep");
         var step = stepType.getConstructor(Vec3.class, int.class);
-        var stepped = Class.forName("net.minecraft.world.entity.PositionPath$Stepped").getConstructor(Vec3.class, List.class);
-        Object path = stepped.newInstance(new Vec3(0, min + 0.4, 0), List.of(
+        Object path = steppedPath(new Vec3(0, min + 0.4, 0), List.of(
                 step.newInstance(new Vec3(0, top - 0.1, 0), 2),
                 step.newInstance(new Vec3(0, min + 0.1, 0), 2), step.newInstance(new Vec3(0, min + 0.4, 0), 2)));
         Method move = Entity.class.getMethod("moveOrInterpolateTo", pathType, float.class, float.class, boolean.class);
         move.invoke(entity, path, 0f, 0f, true);
-        for (int tick = 0; tick < 16; tick++) {
+        // Item updates can span 20 ticks. Allow both queued batches to drain on newer handlers.
+        int ticks = Math.max(16, 2 * entity.getType().updateInterval() + 4);
+        for (int tick = 0; tick < ticks; tick++) {
             if (tick == 4) {
-                Object next = stepped.newInstance(new Vec3(0, min + 1, 0), List.of(
+                Object next = steppedPath(new Vec3(0, min + 1, 0), List.of(
                         step.newInstance(new Vec3(0, min + 0.7, 0), 2), step.newInstance(new Vec3(0, min + 1, 0), 2)));
                 move.invoke(entity, next, 0f, 0f, true);
             }
@@ -245,6 +246,15 @@ public final class SeamChecks {
             check(Math.abs(entity.yOld - entity.getY()) < 1, "stepped path keeps previous rendering row local");
         }
         near(entity.getY(), min + 1, "queued stepped path reaches final row");
+    }
+
+    public static Object steppedPath(Vec3 end, List<?> steps) throws ReflectiveOperationException {
+        Class<?> type = Class.forName("net.minecraft.world.entity.PositionPath$Stepped");
+        try {
+            return type.getConstructor(Vec3.class, List.class, boolean.class).newInstance(end, steps, false);
+        } catch (NoSuchMethodException beforeImmediatePaths) {
+            return type.getConstructor(Vec3.class, List.class).newInstance(end, steps);
+        }
     }
 
     private static List<?> typedSearch(Level level, AABB box, java.util.function.Predicate<Entity> selector) throws Exception {

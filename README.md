@@ -6,32 +6,20 @@ Biblioteca connects a dimension's top and bottom. The server stores one period;
 the client displays the visible periodic copies. No blocks, items, dimensions or generation
 presets are added, and existing terrain (including bedrock) is retained.
 
-**Biblioteca 1.0.4** is the current release. `multiversion` is the default and maintained branch,
-covering **all 35 releases from 1.16.5 through 26.3**. Fabric also includes
-**20w14infinite (20w14∞) on Fabric**, for 36 Fabric targets; see [the snapshot guide](INFINITE_COMPATIBILITY.md).
-`main` is permanently archived as the historical Minecraft 26.3 Fabric implementation.
-Each release has an exact-version artifact; a JAR
-compiled for one release is not relabelled to accept a broader API range.
+**Biblioteca 1.0.5** ships complete and no-render editions for **38 Fabric targets** and
+**25 NeoForge targets**, a total of **126 exact-version JARs**. Fabric covers all 37 Minecraft
+releases from 1.16.5 through 26.4.1 and the 20w14infinite (20w14∞) snapshot. NeoForge covers
+all 25 Minecraft releases from 1.20.1 through 26.4.1. See the [snapshot guide](INFINITE_COMPATIBILITY.md)
+for the four Fabric API modules bundled with the snapshot.
 
-**Loader support:** Biblioteca supports **Fabric and NeoForge**. The planned **Forge** port
-has been cancelled. NeoForge development and maintenance will continue, including support
-for additional Minecraft versions.
+On **26.4 and 26.4.1**, use Java 25 and the file for your exact game version and loader.
+The Fabric builds use Loader 0.20.1 or newer and Fabric API 0.170.1+26.4.1. Sodium 0.9.4
+is optional on both loaders. This release also updates four earlier NeoForge build versions
+and adapts the command, camera, terrain and settings-screen APIs for the new Minecraft releases.
+[Release notes](CHANGELOG.md) · [Fabric API for both versions](https://modrinth.com/mod/fabric-api/version/PBs6hru1)
 
-Version 1.0.4 provides **23 NeoForge targets**, covering every configured Minecraft release
-from **1.20.1 through 26.3**, including 1.20.1–1.20.6 and 1.21–1.21.11. Complete and no-render
-variants share gameplay and renderer code with Fabric and are validated independently. See the
-[NeoForge compatibility and build guide](NEOFORGE_COMPATIBILITY.md) for every pinned loader version.
-Together with the 36 Fabric targets, the release contains **118 exact-version JARs**.
-
-Version **1.0.4** adds persistent particles through crossings, periodic game events and vibrations,
-bounded entity copies, multiple cloud layers, in-game diagnostics, broader optional Sodium support,
-and the snapshot's 43 Easter egg dimensions in the settings screen. It also fixes repeated camera
-sweeps in the snapshot/1.16.5 and preserves real movement history for fast-moving entities.
-See [CHANGELOG.md](CHANGELOG.md) for the complete changes and installation notes.
-Each target has a pinned and verified NeoForge baseline in its build guide.
-
-The oldest NeoForge target uses its official **1.20.1-47.1.106** distribution and Java 17.
-Its original API namespace and SRG packaging are handled by a dedicated adapter.
+`multiversion` is the maintained branch. `main` is permanently archived as the historical
+Minecraft 26.3 Fabric implementation. The supported loaders are Fabric and NeoForge.
 
 This README is developer documentation for GitHub. [modrinth.md](modrinth.md) describes the
 Modrinth release, while [curseforge.md](curseforge.md) is the version-independent CurseForge
@@ -39,20 +27,53 @@ project description, including its complete/no-render Additional File layout.
 [PARITY.md](PARITY.md) records the feature audit against `main` commit `603f9a7`, including
 the changes through 1.0.0. [PORTING.md](PORTING.md) describes the version breakpoints.
 
+## NeoForge versions
+
+Choose the row for your Minecraft version. The table lists the NeoForge builds used to compile
+and test Biblioteca 1.0.5. Some short-lived Minecraft releases have only beta loader builds.
+The [NeoForge compatibility guide](NEOFORGE_COMPATIBILITY.md) also lists the supported minimums
+for targets with a newer build pin.
+
+| Minecraft | Tested NeoForge |
+|---|---|
+| 1.20.1 | 1.20.1-47.1.106 |
+| 1.20.2 | 20.2.93 |
+| 1.20.3 | 20.3.8-beta |
+| 1.20.4 | 20.4.253 |
+| 1.20.5 | 20.5.21-beta |
+| 1.20.6 | 20.6.144 |
+| 1.21 | 21.0.167 |
+| 1.21.1 | 21.1.268 |
+| 1.21.2 | 21.2.1-beta |
+| 1.21.3 | 21.3.100 |
+| 1.21.4 | 21.4.161 |
+| 1.21.5 | 21.5.101 |
+| 1.21.6 | 21.6.20-beta |
+| 1.21.7 | 21.7.25-beta |
+| 1.21.8 | 21.8.57 |
+| 1.21.9 | 21.9.16-beta |
+| 1.21.10 | 21.10.64 |
+| 1.21.11 | 21.11.48 |
+| 26.1 | 26.1.0.19-beta |
+| 26.1.1 | 26.1.1.15-beta |
+| 26.1.2 | 26.1.2.130 |
+| 26.2 | 26.2.0.95 |
+| 26.3 | 26.3.0.119 |
+| 26.4 | 26.4.0.34-beta |
+| 26.4.1 | 26.4.1.5-beta |
+
 ## Toolchain and builds
 
 | Component | Configuration |
 |---|---|
-| Minecraft nodes | 20w14infinite; 1.16.5; 1.17–1.17.1; 1.18–1.18.2; 1.19–1.19.4; 1.20–1.20.6; 1.21–1.21.11; 26.1–26.1.2; 26.2; 26.3 |
+| Minecraft nodes | 20w14infinite, 1.16.5, 1.17–1.17.1, 1.18–1.18.2, 1.19–1.19.4, 1.20–1.20.6, 1.21–1.21.11, 26.1–26.1.2, 26.2, 26.3, 26.4–26.4.1 |
 | Gradle runtime | JDK 25; wrapper uses Gradle 9.8.0 |
 | Legacy NeoForge build tool | 1.20.2, 1.20.3 and 1.20.5 use NeoGradle 7.0.116 with the separate Gradle 8.14.5 wrapper on JDK 21; shared source export still uses JDK 25 |
 | Output Java targets | 17 for 20w14infinite and 1.16.5–1.20.4; 21 for 1.20.5–1.21.11; 25 for 26.1+ |
-| Fabric Loader | 0.19.5 |
+| Fabric Loader | Build and validation 0.20.1. Declared minimum 0.20.1 for 26.4/26.4.1 and 0.19.5 for earlier targets |
 | Fabric API | Pinned per release in `stonecutter.properties.toml` |
-| NeoForge (26.x targets) | 26.1.0.19-beta / 26.1.1.15-beta / 26.1.2.122 / 26.2.0.93 / 26.3.0.98 (also verified with 26.3.0.99); ModDevGradle 2.0.148, Java 25 |
-| NeoForge (1.20.1–1.21.11) | Per-target pins and API eras in [NEOFORGE_COMPATIBILITY.md](NEOFORGE_COMPATIBILITY.md) |
 | Source preprocessing | Stonecutter 0.9.8 |
-| Loom | `loom-back-compat` 0.4.2 selects remapping/plain Loom 1.18 |
+| Loom | `loom-back-compat` 0.4.2 selects remapping/plain Loom 1.19.7 |
 
 Shared source and Fabric adapters are under `src/main/java`; NeoForge adapters are under
 `platforms/neoforge/src/`, with explicit adapters for each loader API era. Client packages and client Mixin configs remain client-only
@@ -231,16 +252,15 @@ edge's source geometry. Source vertex meshes are shared.
 | 1.21.6–1.21.10 | `GpuTerrainYLoopMixin`: draw lists and relative `DynamicTransforms` |
 | 1.21.11 | Same planner, absolute `ChunkSectionInfo` uniforms |
 | 26.1–26.2 | Shared Uber buffers, preserved base vertices and native draw groups |
-| 26.3 | `LevelRendererYLoopMixin` / `LoopingTranslucency`: RenderPearl direct/indirect draws and optional OIT |
+| 26.3–26.4.1 | `LevelRendererYLoopMixin` / `LoopingTranslucency` use RenderPearl direct/indirect draws and optional OIT |
 
 `PeriodicTerrainPlan` and `TranslucentQuadOrder` implement independent per-copy ordering and
 a global far-to-near merge. The classic backend captures centroids during vertex upload;
 GPU backends use the actual source mesh's sort state. `QuadCenters` adapts both old vectors and
 compressed arrays, working around the incorrect `getZ()` accessor in 1.21.9–26.1.2.
 
-The vanilla **Improved Transparency** choice is preserved on 26.3. **On newer GPUs that support
-OIT, we recommend enabling it for better performance.** Earlier versions use sorted transparency;
-they do not gain a 26.3-only graphics option.
+On 26.3 through 26.4.1, **Improved Transparency** follows the player's video setting.
+Enabling it can improve performance on GPUs with OIT support. Earlier versions use sorted transparency.
 
 Renderer contracts:
 
@@ -299,16 +319,16 @@ spawn/path surfaces, path-node positions and decoration anchors in 16- and 384-r
 block changes, source removal, both seam directions, client layers and neighboring/reloaded
 chunks. `LightSyncChecks` runs native chunk light-packet broadcasting on every node, checking
 interior and border recipients, mode restoration, newly created holders and server cleanup.
-The 26.3 node additionally runs the relocated main 1.0.0 suite in `tools/validation/main100`,
+The RenderPearl targets additionally run the relocated main 1.0.0 suite in `tools/validation/main100`,
 including native leash ticks, full walking paths, ranged mob attacks, water-vertex samples and
 67-row GUI layouts. Older nodes retain native source/injection/API coverage for those gameplay
 adapters; the complete 26.3 fixture is not presented as an older-version gameplay test.
 Rendering checks cover weather slice coverage, centroid formats, exhaustive reference alpha ordering,
 16/32-bit indices and copy visibility. GPU draw records are inspected for buffer/uniform/address
 preservation; 26.3 also exercises direct/indirect command data, OIT selection and buffer/fence cleanup
-using in-memory devices. `tools/verify_artifacts.py` audits all 72 Fabric distributable JARs, their exact
+using in-memory devices. `tools/verify_artifacts.py` audits all 76 Fabric distributable JARs, their exact
 Minecraft requirements, class versions, access wideners, refmaps and no-render contents.
-NeoForge's packaged checks independently audit its 46 JARs across all 23 targets and both sides.
+The NeoForge build checks each target's complete and no-render JAR on both physical sides.
 
 Reports live in `build/validation`; CI uploads them with `build/distributions`. Gameplay, audio
 output and driver-specific rendering still need an interactive client: see the manual scenarios
@@ -384,11 +404,11 @@ also retain their position history through Sodium's optimized particle paths. So
 optional; no-render builds exclude the rendering adapters and the related video controls.
 
 The selected releases are listed in [SODIUM_COMPATIBILITY.md](SODIUM_COMPATIBILITY.md), together
-with separate loading and real graphical results. Sodium graphical coverage samples 14 Fabric
-Minecraft versions and NeoForge 1.21.8/26.3; it does not cover every historical Sodium release or every modpack.
-On the tested NeoForge 26.3.0.98 runtime, use **Sodium 0.9.3-beta.1 or newer**. Both Biblioteca
+with separate loading and real graphical results. Graphical checks include short looping worlds on Fabric 26.4.1 and NeoForge 26.4, plus the earlier
+Fabric and NeoForge targets documented in the matrix.
+On NeoForge 26.3, use **Sodium 0.9.3-beta.1 or newer**. Both Biblioteca
 variants declare that minimum when Sodium is present because 0.9.2 fails independently of
-Biblioteca. Other Minecraft nodes use their own compatible Sodium release from the matrix.
+Biblioteca. The matrix lists the matching Sodium build for each Minecraft target.
 
 Voxy and other far-LOD/replacement renderers bypass vanilla terrain extraction and need a separate
 integration. That is a shared compatibility limitation of `main` and this branch. Shader packs
@@ -401,7 +421,7 @@ intersecting faces and cyclic overlap.
 - [modrinth.md](modrinth.md): Modrinth user copy covering installation, settings and commands.
 - [curseforge.md](curseforge.md): version-independent CurseForge copy with both variants in one project.
 - [CHANGELOG.md](CHANGELOG.md): release history and manual setting migration.
-- [RELEASE_1.0.4.md](RELEASE_1.0.4.md): final release checks, earlier graphical evidence and distribution layout.
+- [1.0.5 verification](RELEASE_1.0.5.md) and [1.0.4 verification](RELEASE_1.0.4.md) document the release checks and distribution layout.
 
 Keep implementation details and verification evidence in the GitHub developer documentation.
 Keep private handoff notes, machine paths and installation records in `.local/` or the ignored
@@ -411,4 +431,6 @@ Use complete HTTPS URLs for every hyperlink and image in the platform descriptio
 Markdown works outside GitHub. Repository-relative links are suitable here.
 
 Author: **FrogBishop**. Inspired by Jorge Luis Borges' *The Library of Babel*.
-Bug fixes and rendering work: DeepSeek-v4.1-flash, GPT-6-Astra. Licensed under [GPLv3](LICENSE).
+Licensed under [GPLv3](LICENSE).
+
+本项目所有代码均由生成式 AI 生成，包括但不限于 DeepSeek v4.1 Flash、GPT 6.3 Astra。

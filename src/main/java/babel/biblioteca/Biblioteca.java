@@ -3,7 +3,13 @@ package babel.biblioteca;
 import babel.biblioteca.network.LoopingStatePayload;
 import babel.biblioteca.world.LoopingDimensionManager;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+//? if >=26.4 {
+/*import static net.minecraft.commands.arguments.BooleanArgument.bool;
+import static net.minecraft.commands.arguments.BooleanArgument.getBool;
+*///?} else {
+import static com.mojang.brigadier.arguments.BoolArgumentType.bool;
+import static com.mojang.brigadier.arguments.BoolArgumentType.getBool;
+//?}
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -93,12 +99,15 @@ public final class Biblioteca {
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         // Operators at level 2 (GAMEMASTERS) can toggle the attributes.
-        //? if >=1.21.11 {
+        //? if >=1.21.11 && <26.4 {
         Permission opPermission = new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS);
         //?}
 
                 dispatcher.register(
                         Commands.literal("biblioteca")
+                                //? if >=26.4 {
+                                /*.requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                                *///?} else {
                                 .requires(source -> {
                                     //? if >=1.21.11 {
                                     return source.permissions().hasPermission(opPermission);
@@ -106,6 +115,7 @@ public final class Biblioteca {
                                     /*return source.hasPermission(2);
                                     *///?}
                                 })
+                                //?}
                                 .then(loopingCommand())
                                 .then(dimensionAttribute("beacon", "ignoresSky", "Beacon ignores sky",
                                         LoopingDimensionManager::beaconIgnoresSky,
@@ -157,16 +167,18 @@ public final class Biblioteca {
                         }))
                 .then(Commands.literal("set")
                         .then(Commands.argument("dimension", DimensionArgument.dimension())
-                                .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                .then(Commands.argument("enabled", bool())
                                         .executes(ctx -> {
-                                            //? if >=1.16 {
+                                            //? if >=26.4 {
+                                            /*Identifier id = ctx.getArgument("dimension", ResourceKey.class).identifier();
+                                            *///?} else if >=1.16 {
                                             Identifier id = IdentifierArgument.getId(ctx, "dimension");
                                             //?} else {
                                             /*Identifier id = net.minecraft.world.level.dimension.DimensionType.getName(DimensionArgument.getDimension(ctx, "dimension"));
                                             *///?}
                                             ResourceKey<Level> dimension =
                                                     Compat.dimensionKey(id);
-                                            boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
+                                            boolean enabled = getBool(ctx, "enabled");
                                             LoopingDimensionManager.setLooping(dimension, enabled);
                                             broadcastState(ctx.getSource().getServer());
                                             Compat.sendSuccess(ctx.getSource(), () -> Compat.literal(
@@ -198,10 +210,10 @@ public final class Biblioteca {
                             false);
                     return value ? 1 : 0;
                 })
-                .then(Commands.argument(argument, BoolArgumentType.bool())
+                .then(Commands.argument(argument, bool())
                         .executes(ctx -> {
                             ResourceKey<Level> dimension = babel.biblioteca.Compat.dimension(ctx.getSource().getLevel());
-                            boolean value = BoolArgumentType.getBool(ctx, argument);
+                            boolean value = getBool(ctx, argument);
                             setter.accept(dimension, value);
                             broadcastState(ctx.getSource().getServer());
                             Compat.sendSuccess(ctx.getSource(),

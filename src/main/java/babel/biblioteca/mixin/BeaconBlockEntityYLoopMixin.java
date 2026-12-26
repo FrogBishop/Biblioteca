@@ -105,7 +105,11 @@ public abstract class BeaconBlockEntityYLoopMixin {
             BlockState state = level.getBlockState(new BlockPos(x, sectionY, z));
 
             if (state.getBlock() instanceof BeaconBeamBlock beamBlock) {
+                //? if >=26.4 {
+                /*int color = beamBlock.getColor();
+                *///?} else {
                 int color = beamBlock.getColor().getTextureDiffuseColor();
+                //?}
                 if (sections.size() <= 1) {
                     lastSection = new BeaconBeamOwner.Section(color);
                     sections.add(lastSection);

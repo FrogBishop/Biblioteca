@@ -7,12 +7,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.extensions.IForgePlayer;
+import net.neoforged.neoforge.common.extensions.IPlayerExtension;
 import org.spongepowered.asm.mixin.Mixin;
 
 /** Preserve the loader's attribute reach and padding while selecting nearby periodic targets. */
 @Mixin(Player.class)
-public abstract class NeoForge1201ReachMixin implements IForgePlayer {
+public abstract class NeoForge1201ReachMixin implements IPlayerExtension {
     @Override public boolean canReach(Vec3 hit, double padding) {
         Player self = (Player) (Object) this;
         if (LoopingRegistry.isLooping(Compat.level(self))) hit = SeamPositions.foldToward(Compat.level(self), hit, self.getEyeY());

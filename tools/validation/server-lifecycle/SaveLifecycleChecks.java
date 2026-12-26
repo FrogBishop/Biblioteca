@@ -39,9 +39,9 @@ public final class SaveLifecycleChecks {
     public static void started(MinecraftServer server) {
         boolean newWorld = Boolean.getBoolean("biblioteca.saveTest.newWorld");
         if (newWorld && System.getProperty("biblioteca.saveTest.stage", "write").equals("write")) {
-            LoopingDimensionManager.setLooping(Level.OVERWORLD, true);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "biblioteca looping set minecraft:overworld true");
             LoopingDimensionManager.setSkyLightMode(Level.OVERWORLD, SkyLightMode.HYBRID);
-            LoopingDimensionManager.setBeaconIgnoresSky(Level.OVERWORLD, true);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "biblioteca beacon true");
             LoopingDimensionManager.setNoVoidFog(Level.OVERWORLD, true);
         }
         attributes("world load");

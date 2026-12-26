@@ -2,13 +2,14 @@
 
 `main` is permanently archived as the historical single-version Minecraft 26.3 Fabric branch.
 `multiversion` contains the adaptation
-of `main` commit `603f9a7` (1.0.0) to all 35 formal-release nodes in `settings.gradle.kts`,
+of `main` commit `603f9a7` (1.0.0) to all 37 formal-release nodes in `settings.gradle.kts`,
 plus the exact Fabric 20w14infinite snapshot target.
 The feature and validation audit is in [PARITY.md](PARITY.md).
 
 ## Loader scope
 
 Version 1.0.4 includes all 23 configured NeoForge release targets from 1.20.1 through 26.3.
+The 1.0.5 release extends both loaders through 26.4.1 and has 25 NeoForge targets.
 See [NEOFORGE_COMPATIBILITY.md](NEOFORGE_COMPATIBILITY.md) for the complete pins and toolchains.
 The common code is exported from the corresponding Fabric/Stonecutter node; loader adapters remain
 under `platforms/neoforge/src/` and never enter a Fabric artifact.
@@ -128,12 +129,21 @@ IndexType and changes the pipeline's vertex-format accessor.
 Only additional index storage is owned by Biblioteca; command-encoder writes order updates
 against queued draws. Original vertex buffers remain Minecraft's responsibility.
 
-### RenderPearl and optional OIT: 26.3
+### RenderPearl and optional OIT on 26.3–26.4.1
 
 The port uses the main branch's source-state capture, periodic draw groups and ordered
 `LoopingTranslucency` implementation. Direct and indirect submission consume the same order.
 Sorted indices use a rotating, fenced buffer set. The access widener exposes the vanilla private
 draw-group type/constructor needed to retain its native bindings and execution path.
+
+From 26.4 each periodic section also carries the source mesh's buffer-start and baked-buffer offsets.
+Cloud rendering receives a Blaze3D pipeline. The sky renderer now checks whether the camera
+is below the world for its horizon occluder. A looping world skips that floor transition while
+retaining the dimension attribute and underwater sky settings. Item frames share the hanging-entity box update, and mob look
+targets pass through `StandardLookControl`. On NeoForge, positional sound setup runs in
+`playWithoutEvent` after the sound event selects the instance. NeoForge adopted this change
+during the 26.3 series. The 26.3 adapter accepts both playback methods and requires exactly
+one initial position read across them, covering 26.3.0.98 and 26.3.0.119 with the same JAR.
 
 The vanilla Improved Transparency option remains under player control. Sorted transparency is
 available when it is off or unsupported; newer GPUs that support OIT are recommended to enable
@@ -223,9 +233,14 @@ Reflection used by the validation fixtures is not used to discover production me
 
 ## Dependency and validation setup
 
-All 35 formal releases are enumerated explicitly; snapshots, pre-releases and release candidates
-are excluded. The inventory follows Mojang's release metadata and the
+The build enumerates 37 formal releases and the Fabric 20w14infinite snapshot explicitly.
+The inventory follows Mojang's release metadata and the
 [Fabric game-version catalog](https://meta.fabricmc.net/v2/versions/game).
+
+Loom 1.19.7 uses Fabric Loader 0.20.1 for development. Remapped game versions use the
+0.17.4+mixin.0.8.7 annotation processor to write intermediary refmaps. The 0.17.5 processor
+added a quantifier to the pathfinding field selector on 1.16.5 and prevented the packaged mixin
+from applying. The runtime uses the Mixin distribution supplied by the installed Loader.
 
 Fabric API is pinned per node. Its umbrella ID is read from the actual bundle, since older
 releases use `fabric`. Only directly used modules are compile dependencies; every nested module

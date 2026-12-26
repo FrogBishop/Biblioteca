@@ -64,7 +64,7 @@ def fetch(row):
     return path
 
 
-def verify(row, variant, args):
+def verify(row, variant, args, runtime_file=None):
     mc = row['minecraft']
     loader = row['loader']
     out = BASE / args.label / loader / mc / variant
@@ -74,9 +74,12 @@ def verify(row, variant, args):
                                             + ('-norender' if variant == 'norender' else '') + '.jar')
     if not artifact.is_file():
         raise FileNotFoundError(artifact)
-    runtime_file = (ROOT / 'build/validation/runtime' / (mc + '.json')) if loader == 'fabric' else (
-        ROOT / ('platforms/neoforge-' + mc) / 'build/validation/runtime.json')
+    if runtime_file is None:
+        runtime_file = (ROOT / 'build/validation/runtime' / (mc + '.json')) if loader == 'fabric' else (
+            ROOT / ('platforms/neoforge-' + mc) / 'build/validation/runtime.json')
     runtime = json.loads(runtime_file.read_text(encoding='utf-8'))
+    if runtime['minecraft'] != mc:
+        raise ValueError(f'Expected Minecraft {mc} in {runtime_file}')
     original_classes, original_resources = runtime['classes'], runtime['resources']
     runtime_cp = runtime.get('clientClasspath', runtime['classpath']) if loader == 'neoforge' else runtime['classpath']
     cp = [p for p in runtime_cp if p not in (runtime['classes'], runtime['resources'])]
@@ -162,6 +165,7 @@ def verify(row, variant, args):
               'sodiumReleaseType': row['release']['version_type'],
               'sodiumReleaseUrl': 'https://modrinth.com/mod/sodium/version/' + row['release']['id'],
               'runtimeConfig': str(runtime_file.relative_to(ROOT)),
+              'neoforge': runtime.get('neoforge'),
               'passed': passed, 'exitCode': code, 'targets': len(re.findall(r'^TARGET_OK ', text, re.M)),
               'artifactSha256': hashlib.sha256(frozen.read_bytes()).hexdigest(),
               'sodiumSha256': hashlib.sha256(sodium.read_bytes()).hexdigest(),

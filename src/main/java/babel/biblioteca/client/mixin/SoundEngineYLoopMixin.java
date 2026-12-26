@@ -31,7 +31,14 @@ public abstract class SoundEngineYLoopMixin {
     @Unique private int biblioteca$previousPeriod;
 
     //? if >=1.16 {
-    @WrapOperation(method = "play", at = @At(value = "INVOKE",
+    @WrapOperation(
+            //? if >=26.3 && <26.4 {
+            // NeoForge moved this single position read into playWithoutEvent during 26.3.
+            method = {"play", "playWithoutEvent"}, require = 1, allow = 1,
+            //?} else {
+            /*method = "play",
+            *///?}
+            at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/resources/sounds/SoundInstance;getY()D"))
     private double biblioteca$initialSoundY(SoundInstance instance, Operation<Double> original) {
         double y = original.call(instance);

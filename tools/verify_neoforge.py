@@ -112,7 +112,8 @@ def main():
               else sorted((ROOT / 'tools/neoforge-validation').glob('*.java')))
     if runtime['minecraft'] == '1.21.11':
         sources += sorted((ROOT / 'tools/validation/neoforge12111').glob('*.java'))
-    if runtime['minecraft'] == '26.3':
+    render_pearl = 'LevelRendererYLoopMixin' in selection['client']
+    if render_pearl:
         sources += sorted((ROOT / 'tools/validation/main100').glob('*.java'))
         sources += sorted((ROOT / 'tools/validation/renderpearl').glob('*.java'))
     compile_java(args.javac, compile_cp, reports / 'checks', sources, reports / 'checks-compile.log', release)
@@ -146,6 +147,7 @@ def main():
                    '-Dmixin.debug.countInjections=true',
                    '-Dbiblioteca.validation.version=' + runtime['modVersion'] + suffix,
                    '-Dbiblioteca.validation.minecraft=' + runtime['minecraft'],
+                   '-Dbiblioteca.validation.renderPearl=' + str(render_pearl).lower(),
                    '-Dfml.modFolders=' + os.pathsep.join(['biblioteca%%' + str(loaded_jar), 'biblioteca%%' + str(reports / 'checks')])]
             if release >= 24:
                 jvm.append('--sun-misc-unsafe-memory-access=allow')
@@ -169,7 +171,8 @@ def main():
             text = log.read_text(encoding='utf-8', errors='replace')
             marker = re.search(r'NEOFORGE_OK [^\r\n]+', text)
             record = {'minecraft': runtime['minecraft'], 'neoforge': runtime['neoforge'], 'modVersion': runtime['modVersion'] + suffix, 'variant': variant, 'side': side,
-                      'passed': exit_code == 0 and marker is not None, 'exitCode': exit_code, 'sha256': digest,
+                      'passed': exit_code == 0 and marker is not None and 'InvalidInterfaceMixinException' not in text,
+                      'exitCode': exit_code, 'sha256': digest,
                       'jar': str(jar.relative_to(ROOT)), 'log': str(log.relative_to(ROOT)),
                       'targets': len(re.findall(r'^TARGET_OK ', text, re.MULTILINE)),
                       'checks': re.findall(r'(?:DATA_OK |PASS: )[^\r\n]+', text)}

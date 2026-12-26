@@ -127,16 +127,16 @@ The default mod version comes from `stonecutter.properties.toml`, shared with bo
 `--build` when it differs from the configured version. A missing current-version artifact is
 an error, even if older JARs happen to be present in `build/distributions`.
 
-For **1.0.4**, the complete selection is **59 Minecraft/loader pairs and 118 JARs**. With the
-separate Modrinth no-render project configured, that creates **176 platform publications**:
-59 complete Modrinth versions, 59 no-render Modrinth versions and 58 CurseForge releases,
-each CurseForge release containing a primary and an additional file. This is **234 file uploads**.
-CurseForge's author API does not list `20w14infinite` (checked November 16, 2026), so the
+For **1.0.5**, the complete selection is **63 Minecraft/loader pairs and 126 JARs**. With the
+separate Modrinth no-render project configured, that creates **188 platform publications**:
+63 complete Modrinth versions, 63 no-render Modrinth versions and 62 CurseForge releases,
+each CurseForge release containing a primary and an additional file. This is **250 file uploads**.
+CurseForge's author API does not list `20w14infinite` (checked December 26, 2026), so the
 publisher explicitly reports that target as unsupported there and records it in
 `excludedPublications`. It keeps the snapshot on Modrinth/GitHub with its exact tag. Selecting
 only this snapshot and CurseForge fails before uploading; other targets are unaffected.
-GitHub commits, the `1.0.4` tag and the GitHub Release are separate from this two-platform script.
-The GitHub Release can attach the same 118 frozen JARs and their `SHA256SUMS.txt`.
+GitHub commits, the `1.0.5` tag and the GitHub Release are separate from this two-platform script.
+The GitHub Release can attach the same 126 frozen JARs and their `SHA256SUMS.txt`.
 
 The matching section of `CHANGELOG.md` supplies the version changelog. `--changelog FILE`
 uses a separate Markdown file, and `--release-type release|beta|alpha` selects its channel.

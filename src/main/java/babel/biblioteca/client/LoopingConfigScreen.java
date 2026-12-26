@@ -108,8 +108,13 @@ public class LoopingConfigScreen extends Screen {
     public void onClose() { minecraft.setScreenAndShow(parent); }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    //?}
         graphics.centeredText(font, title, width / 2, 14, TEXT_COLOR);
         int contentX = dimensionList.getRowLeft() + 2;
         int buttonWidth = columnWidth(dimensionList.getRowWidth() - 4);
@@ -178,11 +183,20 @@ public class LoopingConfigScreen extends Screen {
         @Override public void setWidth(int width) { super.setWidth(width); positionButtons(); }
 
         @Override
+        //? if >=26.4 {
+        /*public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+        *///?} else {
         public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        //?}
             graphics.text(font, Language.getInstance().getVisualOrder(font.substrByWidth(name, getContentWidth())),
                     getContentX(), getContentY() + 1, TEXT_COLOR);
             if (hovered && mouseY < getContentY() + 13) graphics.setTooltipForNextFrame(identifier, mouseX, mouseY);
+            //? if >=26.4 {
+            /*for (Button button : buttons) button.extractRenderState(graphics);
+            *///?} else {
             for (Button button : buttons) button.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            //?}
         }
 
         @Override public List<? extends GuiEventListener> children() { return buttons; }

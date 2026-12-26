@@ -1,7 +1,10 @@
 """Helpers for the real ModLauncher/FML verification path used before Minecraft 1.21.9."""
 from pathlib import Path
 import os
+import platform
+import re
 import shlex
+import sys
 import zipfile
 
 
@@ -87,6 +90,45 @@ public final class TransformBootstrapMod {}
     return jar
 
 
+def lwjgl_native_suffix():
+    systems = {'win32': 'windows', 'linux': 'linux', 'darwin': 'macos'}
+    if sys.platform not in systems:
+        return None
+    machine = platform.machine().lower()
+    arch = {'amd64': '', 'x86_64': '', 'aarch64': '-arm64', 'arm64': '-arm64',
+            'armv7l': '-arm32', 'armv6l': '-arm32', 'x86': '-x86', 'i386': '-x86',
+            'i686': '-x86'}.get(machine, '-' + machine)
+    return '-natives-' + systems[sys.platform] + arch + '.jar'
+
+
+def host_lwjgl_classpath(classpath):
+    # Native JARs for different architectures share a module name. ModLauncher can otherwise
+    # resolve the ARM64 module on an x64 JVM and hide the matching library from LWJGL.
+    suffix = lwjgl_native_suffix()
+    if not suffix or not any(Path(path).name.startswith('lwjgl-') and Path(path).name.endswith(suffix) for path in classpath):
+        return classpath
+    return [path for path in classpath if not Path(path).name.startswith('lwjgl-')
+            or '-natives-' not in Path(path).name or Path(path).name.endswith(suffix)]
+
+
+def memory_allocator_natives(classpath, target):
+    # The headless terrain test uses MemoryUtil. Some legacy bootstrap layers cannot extract
+    # the native binaries from their module URLs, so give the JVM the same files explicitly.
+    extracted = False
+    suffix = lwjgl_native_suffix()
+    if not suffix:
+        return False
+    for path in map(Path, classpath):
+        if re.fullmatch(r'lwjgl(?:-jemalloc)?-[\d.]+' + re.escape(suffix), path.name):
+            with zipfile.ZipFile(path) as archive:
+                for member in archive.namelist():
+                    if member.endswith(('.dll', '.so', '.dylib')):
+                        target.mkdir(parents=True, exist_ok=True)
+                        (target / Path(member).name).write_bytes(archive.read(member))
+                        extracted = True
+    return extracted
+
+
 def command(runtime, config_path, launcher, cp, jvm):
     project_build = Path(runtime['classes']).parents[2]
     side = runtime.get('side', config_path.parent.name)
@@ -94,7 +136,8 @@ def command(runtime, config_path, launcher, cp, jvm):
     if 'launchArguments' in runtime:
         launch = runtime['launchArguments'][side]
         vm, program, main = list(launch['jvm']), list(launch['program']), launch['main']
-        classpath = list(runtime['clientClasspath'] if side == 'client' else runtime['classpath'])
+        classpath = runtime.get(side + 'LegacyClasspath',
+                                runtime['clientClasspath'] if side == 'client' else runtime['classpath'])
     else:
         vm_file = project_build / f'moddev/{side}RunVmArgs.txt'
         program_file = project_build / f'moddev/{side}RunProgramArgs.txt'
@@ -106,6 +149,12 @@ def command(runtime, config_path, launcher, cp, jvm):
     vm = [('-Dlog4j2.configurationFile=' + Path(arg.split('=', 1)[1]).resolve().as_uri())
           if arg.startswith('-Dlog4j2.configurationFile=') else arg for arg in vm]
     assert main == 'cpw.mods.bootstraplauncher.BootstrapLauncher', main
+    if side == 'client':
+        cp = host_lwjgl_classpath(cp)
+        classpath = host_lwjgl_classpath(classpath)
+        natives = config_path.parent / 'lwjgl-natives'
+        if memory_allocator_natives(cp, natives):
+            vm.append('-Djava.library.path=' + str(natives))
     program[program.index('--launchTarget') + 1] = 'bibliotecavalidation'
     if '--gameDir' in program:
         program[program.index('--gameDir') + 1] = str(game_dir)
@@ -135,12 +184,15 @@ def game_command(runtime, side, run_dir, folders, jvm, game):
     if 'launchArguments' in runtime:
         launch = runtime['launchArguments'][side]
         vm, program, main = list(launch['jvm']), list(launch['program']), launch['main']
-        legacy_cp = list(cp)
+        legacy_cp = runtime.get(side + 'LegacyClasspath', cp)
     else:
         vm = shlex.split((project_build / f'moddev/{side}RunVmArgs.txt').read_text(encoding='utf-8'), comments=True)
         program = shlex.split((project_build / f'moddev/{side}RunProgramArgs.txt').read_text(encoding='utf-8'), comments=True)
         main = program.pop(0)
         legacy_cp = (project_build / f'moddev/{side}LegacyClasspath.txt').read_text(encoding='utf-8').splitlines()
+    if side == 'client':
+        cp = host_lwjgl_classpath(cp)
+        legacy_cp = host_lwjgl_classpath(legacy_cp)
     legacy_cp = [p for p in legacy_cp if p not in (runtime['classes'], runtime['resources'])]
     classpath_file = run_dir / (side + '-legacy-classpath.txt')
     classpath_file.write_text('\n'.join(legacy_cp) + '\n', encoding='utf-8')

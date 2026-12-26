@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.5 — 2026-12-26
+
+Stable release for 38 Fabric and 25 NeoForge targets. Each game/loader pair has complete and
+no-render builds, for **126 exact-version JARs**.
+
+- Add complete and no-render Fabric and NeoForge builds for Minecraft 26.4 and 26.4.1 on Java 25.
+- Adapt operator commands to the serializable permission and argument types, preserve immediate
+  and queued movement across the seam, and update the dimension settings screen and F3 overlay.
+- Preserve terrain buffer offsets, cloud layers, beacon colours and the looping horizon on the
+  updated renderer. Support the water-mask draw signature in Sodium 0.9.4 on both loaders.
+- Update the Fabric build to Loader 0.20.1 and Loom 1.19.7. Both new targets use Fabric API
+  0.170.1+26.4.1. Refresh the API pins for 1.20.1, 1.21.1, 1.21.11 and 26.1 through 26.3.
+- Refresh the NeoForge build pins for Minecraft 1.21.1 (21.1.268), 26.1.2 (26.1.2.130),
+  26.2 (26.2.0.95) and 26.3 (26.3.0.119). Existing loader minimums are preserved.
+- Fix client startup on newer NeoForge 26.3 builds by locating the initial sound position
+  in either version of the playback path. The same file also runs on 26.3.0.98.
+- Restore the seam collision, neighbor update, reach and crossbow hooks skipped by the
+  original Mixin implementation on NeoForge 1.20.2 and 1.20.3.
+- Keep the legacy Fabric refmap writer on the compiler's annotation-processor path so the
+  packaged 1.16.5 pathfinding hooks work with the newer Fabric Loader and Sodium.
+
+For 26.4 and 26.4.1 use Java 25. The NeoForge builds were tested on 26.4.0.34-beta and
+26.4.1.5-beta respectively. Install one matching Biblioteca variant per instance.
+[NeoForge version table](https://github.com/FrogBishop/Biblioteca/blob/1.0.5/README.md#neoforge-versions) ·
+[Sodium compatibility](https://github.com/FrogBishop/Biblioteca/blob/1.0.5/SODIUM_COMPATIBILITY.md)
+
 ## 1.0.4 — 2026-11-16
 
 Stable release with **118 exact-version JARs**: 36 Fabric targets and 23 NeoForge targets,

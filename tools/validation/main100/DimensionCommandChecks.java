@@ -3,13 +3,13 @@ package babel.biblioteca.validation.main100;
 import babel.biblioteca.Biblioteca;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -34,8 +34,7 @@ public final class DimensionCommandChecks {
         dispatcher.register(Commands.literal("biblioteca").then((LiteralArgumentBuilder<CommandSourceStack>) branch.invoke(null)));
         var node = (ArgumentCommandNode<CommandSourceStack, ?>) dispatcher.getRoot().getChild("biblioteca")
                 .getChild("looping").getChild("set").getChild("dimension");
-        check(node.getType() instanceof DimensionArgument, "dimension argument uses vanilla client completion");
-        check(ArgumentTypeInfos.isClassRecognized(node.getType().getClass()), "dimension argument can be sent to multiplayer clients");
+        checkNetworkArgument(node.getType());
         Source source = new Source();
         source.dimensions = Set.of(Level.OVERWORLD, Level.NETHER, Level.END, key("example:sky_islands"));
         check(complete(dispatcher, source, "").equals(List.of("example:sky_islands", "minecraft:overworld", "minecraft:the_end", "minecraft:the_nether")),
@@ -62,12 +61,27 @@ public final class DimensionCommandChecks {
         System.out.println("PASS: dimension command: vanilla/custom candidates, prefixes, boolean completion, live source, multiplayer argument registration");
     }
 
+    private static void checkNetworkArgument(ArgumentType<?> type) throws ReflectiveOperationException {
+        try {
+            Class<?> serializable = Class.forName("net.minecraft.commands.arguments.SerializableArgument");
+            Object argument = serializable.getMethod("unwrapOrThrow", ArgumentType.class).invoke(null, type);
+            check(argument instanceof DimensionArgument, "dimension argument uses vanilla client completion");
+            Object codec = serializable.getMethod("type").invoke(argument);
+            check(BuiltInRegistries.COMMAND_ARGUMENT_TYPE.stream().anyMatch(value -> value == codec),
+                    "dimension argument codec is registered for multiplayer clients");
+        } catch (ClassNotFoundException beforeSerializableArgument) {
+            check(type instanceof DimensionArgument, "dimension argument uses vanilla client completion");
+            Class<?> infos = Class.forName("net.minecraft.commands.synchronization.ArgumentTypeInfos");
+            check((boolean) infos.getMethod("isClassRecognized", Class.class).invoke(null, type.getClass()),
+                    "dimension argument can be sent to multiplayer clients");
+        }
+    }
+
     private static List<String> complete(CommandDispatcher<CommandSourceStack> dispatcher, Source source, String suffix) throws Exception {
         return suggest(dispatcher, source, "biblioteca looping set " + suffix);
     }
     private static List<String> suggest(CommandDispatcher<CommandSourceStack> dispatcher, Source source, String input) throws Exception {
-        return dispatcher.getCompletionSuggestions(dispatcher.parse(input, source))
-                .get().getList().stream().map(Suggestion::getText).toList();
+        return babel.biblioteca.validation.CommandChecks.suggest(dispatcher, source, input);
     }
     private static ResourceKey<Level> key(String id) { return ResourceKey.create(Registries.DIMENSION, Identifier.parse(id)); }
     private static final class Source extends CommandSourceStack {

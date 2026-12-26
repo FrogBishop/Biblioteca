@@ -1,6 +1,6 @@
 # Biblioteca for NeoForge 26.1.1
 
-This is the exact Minecraft **26.1.1** target for Biblioteca **1.0.4**, verified with
+This is the exact Minecraft **26.1.1** target for Biblioteca **1.0.5**, built with
 **NeoForge 26.1.1.15-beta** and Java 25. It produces separate complete and no-render JARs.
 
 Run from the repository root:
@@ -12,10 +12,10 @@ Run from the repository root:
 
 Deliverables:
 
-- `build/distributions/biblioteca-1.0.4+26.1.1-neoforge.jar`
-- `build/distributions/biblioteca-1.0.4+26.1.1-neoforge-norender.jar`
+- `build/distributions/biblioteca-1.0.5+26.1.1-neoforge.jar`
+- `build/distributions/biblioteca-1.0.5+26.1.1-neoforge-norender.jar`
 
-Both variants passed real FML client/server checks (complete: 58 server / 80 client target
+In the original backport, both variants passed real FML client/server checks (complete: 58 server / 80 client target
 classes; no-render: 58 / 67). A new-world 1 GB save/stop/reopen test with 49 forced chunks,
 three 8x8 excavation/roof scenarios and all four saved attributes also passed.
 

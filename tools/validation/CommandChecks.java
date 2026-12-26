@@ -51,8 +51,22 @@ public final class CommandChecks implements Opcodes {
         }
         System.out.println("PASS: native command completion: live/custom dimensions, prefixes, three sky modes and removed boolean/alias syntax");
     }
-    private static List<String> suggest(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source, String input) throws Exception {
-        return dispatcher.getCompletionSuggestions(dispatcher.parse(input,source)).get().getList().stream().map(Suggestion::getText).toList();
+    @SuppressWarnings("unchecked")
+    public static List<String> suggest(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source, String input) throws Exception {
+        Object context = source;
+        try {
+            Class<?> api = Class.forName("net.minecraft.commands.suggestions.SuggestionContext");
+            // 26.4 supplies a separate context for client-side suggestions.
+            context = java.lang.reflect.Proxy.newProxyInstance(api.getClassLoader(), new Class<?>[]{api}, (proxy, method, args) -> {
+                if (method.getName().equals("levels")) return source.levels();
+                if (method.isDefault()) return java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args);
+                throw new AssertionError(method);
+            });
+        } catch (ClassNotFoundException beforeSuggestionContext) {
+            // Earlier releases use the command source itself.
+        }
+        var suggestions = (CommandDispatcher<Object>) (CommandDispatcher<?>) dispatcher;
+        return suggestions.getCompletionSuggestions(suggestions.parse(input, context)).get().getList().stream().map(Suggestion::getText).toList();
     }
     private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
 }

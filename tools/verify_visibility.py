@@ -1,4 +1,4 @@
-"""Run a controlled 26.3 graphical-client comparison on a copied world.
+"""Run a controlled RenderPearl graphical-client comparison on a copied world.
 
 Requires exported loader runtime configuration and cached game assets. Produces actual
 draw-list samples and six screenshots; it does not modify installed instances or saves.
@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -28,12 +29,13 @@ def main():
     parser.add_argument('--javac', default='javac')
     args = parser.parse_args()
     runtime = json.loads(args.runtime_config.read_text(encoding='utf-8'))
-    if runtime['minecraft'] != '26.3':
-        raise SystemExit('This diagnostic targets the 26.3 renderer.')
+    mc = runtime['minecraft']
+    if mc not in ('26.3', '26.4', '26.4.1'):
+        raise SystemExit('This diagnostic requires the RenderPearl terrain renderer.')
     if not (args.world_template / 'level.dat').is_file():
         raise SystemExit('World template must contain level.dat.')
     args.jar = args.jar.resolve()
-    output = ROOT / 'build/validation/26.3/visibility' / args.loader
+    output = ROOT / 'build/validation' / mc / 'visibility' / args.loader
     output.mkdir(parents=True, exist_ok=True)
     sources = ROOT / 'tools/validation/visibility'
     adapter = 'FabricVisibilityProbe' if args.loader == 'fabric' else 'NeoForgeVisibilityProbe'
@@ -87,7 +89,7 @@ def main():
                                                              'biblioteca_visibility_probe%%' + str(probe)]))
         main_class = 'net.neoforged.fml.startup.Client'
         launch_args = ['--assetIndex', args.asset_index, '--assetsDir', str(args.assets_dir.resolve())]
-    launch_args += ['--version', '26.3-VisibilityProbe', '--gameDir', str(run), '--username', 'VisibilityProbe',
+    launch_args += ['--version', mc + '-VisibilityProbe', '--gameDir', str(run), '--username', 'VisibilityProbe',
                    '--accessToken', '0', '--quickPlaySingleplayer', 'visibility-world', '--width', '960', '--height', '600']
     argfile = run / 'client.args'
     argfile.write_text('\n'.join(map(quote, options + ['--class-path', os.pathsep.join(cp), main_class] + launch_args)) + '\n',
@@ -103,10 +105,13 @@ def main():
     text = log.read_text(encoding='utf-8', errors='replace')
     samples = [line for line in text.splitlines() if 'VISIBILITY_SAMPLE' in line]
     screenshots = sorted(str(file.relative_to(ROOT)) for file in (run / 'screenshots').glob('*.png'))
-    passed = code == 0 and 'VISIBILITY_DONE failed=false cases=74' in text and len(screenshots) == 6
+    poses = [line for line in samples if 'VISIBILITY_SAMPLE' in line]
+    compiled_copies = sum(int(n) for line in poses for n in re.findall(r'\bavailable=(\d+)', line))
+    passed = (code == 0 and 'VISIBILITY_DONE failed=false cases=74' in text and len(poses) == 74
+              and compiled_copies > 0 and len(screenshots) == 6)
     report = {'jar': str(args.jar), 'sha256': hashlib.sha256(args.jar.read_bytes()).hexdigest(),
               'loader': args.loader, 'passed': passed, 'exitCode': code, 'log': str(log.relative_to(ROOT)),
-              'samples': samples, 'screenshots': screenshots}
+              'compiledCopiesChecked': compiled_copies, 'samples': samples, 'screenshots': screenshots}
     for target in [run / 'result.json', output / 'results.json']:
         target.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(('VISIBILITY_OK ' if passed else 'VISIBILITY_FAILED ') + args.loader

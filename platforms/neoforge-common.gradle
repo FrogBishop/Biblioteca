@@ -29,9 +29,9 @@ def unsupportedInterfaceMixins = ['EntityGetterYLoopMixin', 'LegacyCrossbowAimYL
 def selection = providers.provider {
     def value = new JsonSlurper().parse(selectionFile)
     if (channelNetwork || payloadNetwork) {
-        value.mixins = value.mixins.findAll { !nativeReachMixins.contains(it) } + [legacyForgeTarget ? 'NeoForge1201ReachMixin' : 'NeoForgeReachMixin']
+        value.mixins = value.mixins.findAll { !nativeReachMixins.contains(it) } + [channelNetwork ? 'NeoForge1201ReachMixin' : 'NeoForgeReachMixin']
     }
-    if (legacyForgeTarget) {
+    if (channelNetwork) {
         value.mixins = value.mixins.findAll { !unsupportedInterfaceMixins.contains(it) } +
                 ['NeoForge1201EntityCollisionsMixin', 'NeoForge1201NeighborMixin', 'NeoForge1201CrossbowMixin']
     }
@@ -70,11 +70,11 @@ def prepareSharedSources = activeSourceVersion ? null : tasks.register('prepareS
 def prepareLegacyLoader = legacyForgeTarget ? tasks.register('prepareLegacyLoaderSources', Sync) {
     from new File(repositoryRoot, 'platforms/neoforge/src/legacy/java')
     from new File(repositoryRoot, 'platforms/neoforge/src/channel/java')
+    from new File(repositoryRoot, 'platforms/neoforge/src/forge1201/java')
     into layout.buildDirectory.dir('generated/legacyLoader')
     filter { String line ->
         line.replace('net.neoforged.neoforge.common.NeoForge', 'net.minecraftforge.common.MinecraftForge')
-            .replace('net.neoforged.neoforge.common.extensions.IPlayerExtension', 'net.minecraftforge.common.extensions.IForgePlayer')
-            .replace('IPlayerExtension.class', 'IForgePlayer.class')
+            .replace('IPlayerExtension', 'IForgePlayer')
             .replace('NeoForge.EVENT_BUS', 'MinecraftForge.EVENT_BUS')
             .replace('net.neoforged.neoforge.', 'net.minecraftforge.')
             .replace('net.neoforged.fml.', 'net.minecraftforge.fml.')
@@ -94,14 +94,14 @@ sourceSets {
             java.srcDir new File(repositoryRoot, 'platforms/neoforge/src/'
                     + (channelNetwork ? 'channel' : payloadNetwork ? 'payload' : 'codec') + '/java')
         } else java.srcDir new File(repositoryRoot, 'platforms/neoforge/src/main/java')
-        if (!legacyForgeTarget && (channelNetwork || payloadNetwork)) java.srcDir new File(repositoryRoot, 'platforms/neoforge/src/reach/java')
-        if (legacyForgeTarget) java.srcDir new File(repositoryRoot, 'platforms/neoforge/src/forge1201/java')
+        if (payloadNetwork) java.srcDir new File(repositoryRoot, 'platforms/neoforge/src/reach/java')
+        if (channelNetwork && !legacyForgeTarget) java.srcDir new File(repositoryRoot, 'platforms/neoforge/src/forge1201/java')
         java.srcDir activeSourceVersion ? new File(repositoryRoot, 'src/main/java') : new File(exportRoot, 'java')
         java.exclude 'babel/biblioteca/fabric/**', 'babel/biblioteca/client/fabric/**'
         java.exclude 'babel/biblioteca/compat/InfiniteDimensionKey.java'
         java.exclude 'babel/biblioteca/client/sodium/**'
         if (channelNetwork || payloadNetwork) java.exclude(nativeReachMixins.collect { 'babel/biblioteca/mixin/' + it + '.java' })
-        if (legacyForgeTarget) java.exclude(unsupportedInterfaceMixins.collect { 'babel/biblioteca/mixin/' + it + '.java' })
+        if (channelNetwork) java.exclude(unsupportedInterfaceMixins.collect { 'babel/biblioteca/mixin/' + it + '.java' })
         if (activeSourceVersion) {
             java.exclude { entry ->
                 def name = entry.file.name.replaceFirst(/\.java$/, '')
@@ -397,7 +397,10 @@ tasks.register('preparePilot') {
     doLast {
         def checkpoint = layout.buildDirectory.file('pilot-environment.txt').get().asFile
         checkpoint.parentFile.mkdirs()
-        def tool = neoGradleTarget ? 'NeoGradle=7.0.116' : 'ModDevGradle=2.0.148'
+        def module = neoGradleTarget ? 'net.neoforged.gradle:userdev' : 'net.neoforged:moddev-gradle'
+        def plugin = project.buildscript.configurations.classpath.incoming.resolutionResult.allComponents
+                .find { it.moduleVersion?.module.toString() == module }.moduleVersion
+        def tool = "${neoGradleTarget ? 'NeoGradle' : 'ModDevGradle'}=${plugin.version}"
         checkpoint.text = "Minecraft=${minecraftVersion}\nNeoForge=${project.neo_version}\n${tool}\nJava=${targetJava}\n"
         logger.lifecycle('NeoForge environment prepared. Run build to package and validate Biblioteca.')
     }

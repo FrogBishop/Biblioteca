@@ -40,7 +40,7 @@ $state = [ordered]@{
     minecraft = $MinecraftVersion
     neoforge = $targetNeoVersion
     modVersionOverride = $ModVersion
-    buildPlugin = $(if ($MinecraftVersion -in @('1.20.2', '1.20.3', '1.20.5')) { 'NeoGradle 7.0.116' } else { 'ModDevGradle 2.0.148' })
+    buildPlugin = $null
     startedUtc = [DateTime]::UtcNow.ToString('o')
     log = "$reportRelative/$logName"
     exitCode = $null
@@ -69,6 +69,8 @@ try {
     if (Test-Path -LiteralPath $matrixLog) { Copy-Item -LiteralPath $matrixLog -Destination $logPath -Force }
     $marker = Join-Path $targetProject 'build/pilot-environment.txt'
     if ($resultCode -eq 0 -and (Test-Path -LiteralPath $marker)) {
+        $pluginLine = Get-Content -LiteralPath $marker | Where-Object { $_ -match '^(NeoGradle|ModDevGradle)=' }
+        $state.buildPlugin = $pluginLine -replace '=', ' '
         if ($Action -eq 'prepare') {
             $state.status = 'prepared'
         } else {

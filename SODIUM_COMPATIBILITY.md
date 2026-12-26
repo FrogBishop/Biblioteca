@@ -1,5 +1,12 @@
 # Sodium compatibility
 
+For Minecraft **26.4 and 26.4.1**, Biblioteca 1.0.5 supports
+[Sodium 0.9.4 for Fabric](https://modrinth.com/mod/sodium/version/Q5eO2uNw) and
+[Sodium 0.9.4 for NeoForge](https://modrinth.com/mod/sodium/version/dlZOrj9H).
+All eight loader/game/variant combinations passed the packaged transformation checks.
+The complete build selects the native water-mask draw signature. Fabric 26.4.1 and NeoForge 26.4
+clients also exercised the short-world terrain, entity copies and cloud layers with Sodium.
+
 The NeoForge backport through 1.20.1 is recorded in `build/neoforge-backport/report.json`.
 Its final matrix covers all 30 selected NeoForge/Sodium variant combinations for versions with
 an official Sodium release. Minecraft 1.21.2 uses Java 21 for this check: the historical
@@ -9,6 +16,13 @@ NeoForge 1.21.8 additionally passed both real-client variants with Sodium 0.7.3,
 menus, settings synchronization and camera crossings. Graphical runs and exact hashes are listed
 separately in the backport report. The older baseline
 below retains its original tested artifacts and dates.
+
+In **Biblioteca 1.0.5**, the same two Minecraft **26.3** NeoForge JARs passed with all four
+combinations of NeoForge **26.3.0.98 / 26.3.0.119** and Sodium **0.9.3-beta.1 / 0.9.4**.
+The complete JAR also ran the 16-block-high world in a graphical client on 26.3.0.119 with
+Sodium 0.9.4. Both editions passed packaged checks on the new NeoForge build pins for
+1.21.1 (Sodium 0.8.15), 26.1.2 and 26.2 (Sodium 0.9.4).
+[1.0.5 release verification](RELEASE_1.0.5.md)
 
 The baseline below was verified on 2026-11-04 for Biblioteca `1.0.4-dev.1`.
 Final 1.0.4 packaging and release checks are recorded in [RELEASE_1.0.4.md](RELEASE_1.0.4.md);

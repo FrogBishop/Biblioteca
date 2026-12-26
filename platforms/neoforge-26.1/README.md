@@ -1,6 +1,6 @@
 # Biblioteca for NeoForge 26.1.x
 
-Biblioteca 1.0.4 has separate targets for Minecraft 26.1, 26.1.1 and 26.1.2.
+Biblioteca 1.0.5 has separate targets for Minecraft 26.1, 26.1.1 and 26.1.2.
 Each target uses the exact version's Stonecutter-preprocessed gameplay/renderer code and the
 shared NeoForge adapters. Save/quit, bounded sky-light rebuilding and live light synchronization
 are included on all three targets.
@@ -9,7 +9,7 @@ are included on all three targets.
 | --- | --- | --- |
 | 26.1 | 26.1.0.19-beta | [26.1](https://github.com/NeoForgeMDKs/MDK-26.1-ModDevGradle/blob/main/gradle.properties) |
 | 26.1.1 | 26.1.1.15-beta | [26.1.1](https://github.com/NeoForgeMDKs/MDK-26.1.1-ModDevGradle/blob/main/gradle.properties) |
-| 26.1.2 | 26.1.2.122 | [26.1.2](https://github.com/NeoForgeMDKs/MDK-26.1.2-ModDevGradle/blob/main/gradle.properties) |
+| 26.1.2 | 26.1.2.130 | [26.1.2](https://github.com/NeoForgeMDKs/MDK-26.1.2-ModDevGradle/blob/main/gradle.properties) |
 
 The first two pins are the official beta builds for those Minecraft releases. Compatibility is
 not widened across the three Minecraft versions. Game runtime requires Java 25 and NeoForge;
@@ -40,8 +40,8 @@ Edit the root sources/version directives, not the generated `build/neoforge-shar
 
 For each Minecraft version, the build produces:
 
-- `biblioteca-1.0.4+<version>-neoforge.jar`: complete gameplay, networking, audio, UI and periodic visuals.
-- `biblioteca-1.0.4+<version>-neoforge-norender.jar`: the same nonvisual functionality, with periodic visual Mixins removed.
+- `biblioteca-1.0.5+<version>-neoforge.jar`: complete gameplay, networking, audio, UI and periodic visuals.
+- `biblioteca-1.0.5+<version>-neoforge-norender.jar`: the same nonvisual functionality, with periodic visual Mixins removed.
 
 The files are in `build/distributions/` and in the target's `build/libs/`. Use exactly the JAR
 for your Minecraft version, and install one variant per instance. Both variants use mod ID
@@ -74,7 +74,7 @@ reopened with the block and all four settings intact, checked the shafts again, 
 To reproduce for one target, using an already accepted EULA file:
 
 ```powershell
-python tools/verify_neoforge_save.py --runtime-config platforms/neoforge-26.1/build/validation/runtime.json --jar build/distributions/biblioteca-1.0.4+26.1-neoforge.jar --new-world --hybrid-dig --eula-file path/to/eula.txt
+python tools/verify_neoforge_save.py --runtime-config platforms/neoforge-26.1/build/validation/runtime.json --jar build/distributions/biblioteca-1.0.5+26.1-neoforge.jar --new-world --hybrid-dig --eula-file path/to/eula.txt
 ```
 
 Replace both occurrences of `26.1` for another target. Test worlds and logs stay under

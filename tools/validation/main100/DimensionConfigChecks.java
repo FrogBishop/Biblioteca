@@ -14,6 +14,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -144,7 +145,8 @@ public final class DimensionConfigChecks {
     private static final class LayoutFont extends Font {
         LayoutFont() { super(null); }
         @Override public List<FormattedCharSequence> split(FormattedText text, int width) {
-            String value = text.getString();
+            // The screen passes localized header and note components to this layout font.
+            String value = ((Component) text).getString();
             int length = Math.max(1, width / 6);
             List<FormattedCharSequence> lines = new ArrayList<>();
             for (int start = 0; start < value.length(); start += length) {

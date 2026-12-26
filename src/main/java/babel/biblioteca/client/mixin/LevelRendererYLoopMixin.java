@@ -219,7 +219,12 @@ public abstract class LevelRendererYLoopMixin {
                             // fully present from their first frame.
                             copyIndex = sectionInfos.size();
                             sectionInfos.add(new DynamicGpuData.ChunkSectionInfo(
+                                    //? if >=26.4 {
+                                    /*info.x(), info.y() + step * period, info.z(), 1.0F,
+                                    info.bufferStartOffset(), info.bakedBufferOffset()));
+                                    *///?} else {
                                     info.x(), info.y() + step * period, info.z(), 1.0F));
+                                    //?}
                             this.biblioteca$copyIndices[slot] = copyIndex;
                         }
 

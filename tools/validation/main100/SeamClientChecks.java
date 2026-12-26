@@ -34,6 +34,7 @@ public final class SeamClientChecks {
                     checkInterpolation(entity, direction, true);
                 }
             }
+            checkImmediatePath(new SeamChecks.TestMob(level));
             checkRenderStates(level);
             System.out.println("PASS: client " + period + " rows: players/mobs, linear and queued stepped paths, both directions, rendered body/leash states");
         }
@@ -46,7 +47,7 @@ public final class SeamClientChecks {
         InterpolationHandler handler = stepped ? SteppedInterpolationHandler.create(entity) : LinearInterpolationHandler.create(entity, 3);
         Field field = Entity.class.getDeclaredField("interpolationHandler"); field.setAccessible(true); field.set(entity, handler);
         if (stepped) {
-            entity.moveOrInterpolateTo(new PositionPath.Stepped(point(seam + direction * 0.4, min, top), List.of(
+            entity.moveOrInterpolateTo(steppedPath(point(seam + direction * 0.4, min, top), List.of(
                     new PositionStep(point(seam - direction * 0.1, min, top), 2),
                     new PositionStep(point(seam + direction * 0.1, min, top), 2),
                     new PositionStep(point(seam + direction * 0.4, min, top), 2))), 0, 0, true);
@@ -55,7 +56,7 @@ public final class SeamClientChecks {
         }
         for (int tick = 0; tick < (stepped ? 16 : 3); tick++) {
             if (stepped && tick == 4) {
-                entity.moveOrInterpolateTo(new PositionPath.Stepped(point(seam + direction, min, top), List.of(
+                entity.moveOrInterpolateTo(steppedPath(point(seam + direction, min, top), List.of(
                         new PositionStep(point(seam + direction * 0.7, min, top), 2),
                         new PositionStep(point(seam + direction, min, top), 2))), 0, 0, true);
             }
@@ -68,6 +69,44 @@ public final class SeamClientChecks {
                     "body and camera do not interpolate across the world at tick " + tick);
         }
         near(entity.getY(), point(seam + direction * (stepped ? 1 : 0.3), min, top).y, "interpolation reaches packet destination");
+    }
+
+    private static PositionPath.Stepped steppedPath(Vec3 end, List<PositionStep> steps) throws ReflectiveOperationException {
+        return (PositionPath.Stepped) babel.biblioteca.validation.SeamChecks.steppedPath(end, steps);
+    }
+
+    private static void checkImmediatePath(Entity entity) throws ReflectiveOperationException {
+        java.lang.reflect.Constructor<PositionPath.Stepped> constructor;
+        try {
+            constructor = PositionPath.Stepped.class.getConstructor(Vec3.class, List.class, boolean.class);
+        } catch (NoSuchMethodException beforeImmediatePaths) {
+            return;
+        }
+        int period = entity.level().getHeight(), min = entity.level().getMinY(), top = min + period;
+        double startY = top - 0.25;
+        entity.setPos(0, startY, 0);
+        InterpolationHandler handler = SteppedInterpolationHandler.create(entity);
+        Field field = Entity.class.getDeclaredField("interpolationHandler");
+        field.setAccessible(true);
+        field.set(entity, handler);
+
+        // The pending path goes almost a full period down, while the entity is still at the top.
+        Vec3 far = new Vec3(0, startY - 0.9 * period, 0);
+        entity.moveOrInterpolateTo(steppedPath(far, List.of(
+                new PositionStep(new Vec3(0, startY - 0.3 * period, 0), 2),
+                new PositionStep(new Vec3(0, startY - 0.6 * period, 0), 2), new PositionStep(far, 2))), 0, 0, true);
+        near(handler.target().position().y, far.y, "queued target is in the other frame");
+
+        Vec3 end = new Vec3(0, min + 0.25, 0);
+        var interrupt = constructor.newInstance(end, List.of(new PositionStep(end, 2)), true);
+        entity.moveOrInterpolateTo(interrupt, 0, 0, true);
+        near(handler.target().position().y, top + 0.25, "immediate path is relative to current position");
+        for (int tick = 0; tick < 16; tick++) {
+            handler.interpolate();
+            double y = babel.biblioteca.SeamPositions.foldToward(entity.getY(), startY, period);
+            check(y >= startY - 1e-6 && y <= top + 0.25 + 1e-6, "immediate path discarded pending steps");
+        }
+        near(entity.getY(), end.y, "immediate path reaches canonical endpoint");
     }
 
     private static Vec3 point(double y, int min, int top) {

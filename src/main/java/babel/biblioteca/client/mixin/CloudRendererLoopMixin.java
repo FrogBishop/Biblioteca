@@ -77,7 +77,9 @@ public abstract class CloudRendererLoopMixin {
     @Unique private final GpuBufferSlice[] biblioteca$transforms = new GpuBufferSlice[CloudLayers.MAX_LAYERS];
 
     @ModifyExpressionValue(
-            //? if >=26.3 {
+            //? if >=26.4 {
+            /*method = "render(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V",
+            *///?} else if >=26.3 {
             method = "render(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)V",
             //?} else {
             /*method = "render",
@@ -113,7 +115,9 @@ public abstract class CloudRendererLoopMixin {
     }
 
     @WrapOperation(
-            //? if >=26.3 {
+            //? if >=26.4 {
+            /*method = "render(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V",
+            *///?} else if >=26.3 {
             method = "render(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)V",
             //?} else {
             /*method = "render",

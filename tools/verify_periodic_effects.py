@@ -1,4 +1,4 @@
-"""Verify living particles and native sculk sensors in an isolated 26.3 graphical client.
+"""Verify periodic effects and visuals in an isolated RenderPearl client.
 
 Requires exported loader runtime configuration and cached game assets. Produces actual
 particle-identity samples, sensor checks and four screenshots; it does not modify installed instances or saves.
@@ -31,12 +31,13 @@ def main():
     parser.add_argument('--label', help='Keep an extra-mod run separate from the native renderer baseline')
     args = parser.parse_args()
     runtime = json.loads(args.runtime_config.read_text(encoding='utf-8'))
-    if runtime['minecraft'] != '26.3':
-        raise SystemExit('This diagnostic targets the 26.3 renderer.')
+    mc = runtime['minecraft']
+    if mc not in ('26.3', '26.4', '26.4.1'):
+        raise SystemExit('This diagnostic requires the RenderPearl renderer.')
     if not (args.world_template / 'level.dat').is_file():
         raise SystemExit('World template must contain level.dat.')
     args.jar = args.jar.resolve()
-    output = ROOT / 'build/validation/26.3' / ('periodic-' + args.scenario) / args.loader
+    output = ROOT / 'build/validation' / mc / ('periodic-' + args.scenario) / args.loader
     if args.label:
         if not args.label.replace('-', '').replace('_', '').isalnum():
             parser.error('Label must contain only letters, digits, hyphens and underscores')
@@ -154,7 +155,7 @@ def main():
                                                              'biblioteca_periodic_probe%%' + str(probe)]))
         main_class = 'net.neoforged.fml.startup.Client'
         launch_args = ['--assetIndex', args.asset_index, '--assetsDir', str(args.assets_dir.resolve())]
-    launch_args += ['--version', '26.3-PeriodicProbe', '--gameDir', str(run), '--username', 'PeriodicProbe',
+    launch_args += ['--version', mc + '-PeriodicProbe', '--gameDir', str(run), '--username', 'PeriodicProbe',
                    '--accessToken', '0', '--quickPlaySingleplayer', 'effects-world', '--width', '960', '--height', '600']
     argfile = run / 'client.args'
     argfile.write_text('\n'.join(map(quote, options + ['--class-path', os.pathsep.join(cp), main_class] + launch_args)) + '\n',

@@ -72,6 +72,7 @@ public class MatrixMixinVerifier {
 
         Path resources = Path.of(config.get("resources").getAsString());
         Path classes = Path.of(config.get("classes").getAsString());
+        boolean renderPearl = Files.isRegularFile(classes.resolve("babel/biblioteca/client/mixin/LevelRendererYLoopMixin.class"));
         Set<String> targets = new TreeSet<>();
         readTargets(resources.resolve("biblioteca.mixins.json"), classes, "mixins", targets);
         if (environment == EnvType.CLIENT) readTargets(resources.resolve("biblioteca.client.mixins.json"), classes, "client", targets);
@@ -176,7 +177,7 @@ public class MatrixMixinVerifier {
                     .invoke(null, environment == EnvType.CLIENT);
             loader.loadClass("babel.biblioteca.validation.SkyChecks").getMethod("run").invoke(null);
             loader.loadClass("babel.biblioteca.validation.CommandChecks").getMethod("run").invoke(null);
-            if (config.get("minecraft").getAsString().equals("26.3")) {
+            if (renderPearl) {
                 String checksPackage = "babel.biblioteca.validation.main100.";
                 loader.loadClass(checksPackage + "SeamChecks").getMethod("run", boolean.class).invoke(null, environment == EnvType.CLIENT);
                 for (String check : java.util.List.of("MobTargetingChecks", "DimensionCommandChecks", "SkyLightSettingsChecks", "SkyLightChecks")) {
@@ -192,7 +193,7 @@ public class MatrixMixinVerifier {
                 loader.loadClass("babel.biblioteca.validation.AttachmentRenderChecks").getMethod("run").invoke(null);
                 loader.loadClass("babel.biblioteca.validation.DimensionModelChecks").getMethod("run").invoke(null);
                 loader.loadClass("babel.biblioteca.validation.TerrainChecks").getMethod("run").invoke(null);
-                if (config.get("minecraft").getAsString().equals("26.3")) {
+                if (renderPearl) {
                     loader.loadClass("babel.biblioteca.validation.RenderingChecks").getMethod("run").invoke(null);
                 }
             }

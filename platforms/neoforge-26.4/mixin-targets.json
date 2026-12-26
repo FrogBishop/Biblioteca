@@ -1,0 +1,5 @@
+{
+  "babel/biblioteca/client/mixin/SoundEngineYLoopMixin.java": {
+    "play": "playWithoutEvent"
+  }
+}

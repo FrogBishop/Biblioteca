@@ -1,8 +1,8 @@
 # NeoForge compatibility
 
-Biblioteca `1.0.4` provides **23 exact Minecraft release targets**, from **1.20.1**
-through **26.3**, with complete/no-render pairs. Combined with 36 Fabric targets, this produces
-**118 release JARs**. The 20w14infinite snapshot remains a Fabric target.
+Biblioteca **1.0.5** provides complete and no-render editions for **25 NeoForge targets**, covering
+every Minecraft release from **1.20.1 through 26.4.1**. Together with 38 Fabric targets, this
+release contains **126 JARs**. The 20w14infinite snapshot uses Fabric.
 
 ## Official loader baselines
 
@@ -18,7 +18,7 @@ an official beta NeoForge build; the Minecraft targets themselves are normal rel
 | 1.20.5 | 20.5.21-beta | 21+ | NeoGradle 7.0.116 |
 | 1.20.6 | 20.6.144 | 21+ | ModDevGradle 2.0.148 |
 | 1.21 | 21.0.167 | 21+ | ModDevGradle 2.0.148 |
-| 1.21.1 | 21.1.266 | 21+ | ModDevGradle 2.0.148 |
+| 1.21.1 | 21.1.268 | 21+ | ModDevGradle 2.0.148 |
 | 1.21.2 | 21.2.1-beta | 21+ | ModDevGradle 2.0.148 |
 | 1.21.3 | 21.3.100 | 21+ | ModDevGradle 2.0.148 |
 | 1.21.4 | 21.4.161 | 21+ | ModDevGradle 2.0.148 |
@@ -31,14 +31,26 @@ an official beta NeoForge build; the Minecraft targets themselves are normal rel
 | 1.21.11 | 21.11.48 | 21+ | ModDevGradle 2.0.148 |
 | 26.1 | 26.1.0.19-beta | 25+ | ModDevGradle 2.0.148 |
 | 26.1.1 | 26.1.1.15-beta | 25+ | ModDevGradle 2.0.148 |
-| 26.1.2 | 26.1.2.122 | 25+ | ModDevGradle 2.0.148 |
-| 26.2 | 26.2.0.93 | 25+ | ModDevGradle 2.0.148 |
-| 26.3 | 26.3.0.98 | 25+ | ModDevGradle 2.0.148 |
+| 26.1.2 | 26.1.2.130 | 25+ | ModDevGradle 2.0.148 |
+| 26.2 | 26.2.0.95 | 25+ | ModDevGradle 2.0.148 |
+| 26.3 | 26.3.0.119 | 25+ | ModDevGradle 2.0.148 |
+| 26.4 | 26.4.0.34-beta | 25+ | ModDevGradle 2.0.151 |
+| 26.4.1 | 26.4.1.5-beta | 25+ | ModDevGradle 2.0.151 |
 
 Pins are stored in each target's `gradle.properties`, using the
 [official NeoForge repository](https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml)
 and [official MDKs](https://github.com/NeoForgeMDKs). The original 1.20.1 NeoForge is published
 under [`net.neoforged:forge`](https://maven.neoforged.net/releases/net/neoforged/forge/maven-metadata.xml).
+
+The four updated build targets retain their earlier declared minimum versions.
+
+| Minecraft | Minimum NeoForge | Build pin |
+|---|---|---|
+| 1.20.1 | 47.1.106 | 1.20.1-47.1.106 |
+| 1.21.1 | 21.1.266 | 21.1.268 |
+| 26.1.2 | 26.1.2.122 | 26.1.2.130 |
+| 26.2 | 26.2.0.93 | 26.2.0.95 |
+| 26.3 | 26.3.0.98 | 26.3.0.119 |
 
 ## Installation
 
@@ -66,9 +78,10 @@ Every adapter initializes common saved data, registers the statistic and command
 state on login and changes, and clears client state on disconnect. Old extended-reach hooks retain
 native attributes, creative allowances and padding while measuring periodic targets.
 
-The original 1.20.1 Mixin cannot inject into interface defaults. Concrete world, block-state, player,
-pillager and piglin adapters cover collision, neighbor updates, reach and crossbow behavior. Both
-production JARs are remapped to SRG. Validation inspects those release artifacts and uses ModDevGradle's
+The Mixin versions shipped with NeoForge 1.20.1–1.20.3 skip private handlers on interface defaults.
+Concrete world, block-state, player, pillager and piglin adapters cover collision, neighbor updates,
+reach and crossbow behavior on these three targets. Both 1.20.1 production JARs are remapped to
+SRG. Validation inspects those release artifacts and uses ModDevGradle's
 normal inverse remap for its Mojang-named development game; both hashes are recorded separately.
 
 Other adaptations cover recompiled lambda names, gaze/explosion overloads, record-class access,
@@ -105,8 +118,8 @@ version-specific regression suite, and collects successful artifacts into `build
 
 ## Evidence
 
-The final artifact hashes, per-version native checks, real save/client runs and exact tested Sodium
-combinations are recorded in `build/neoforge-backport/report.json`, `validation.md` and `SHA256SUMS.txt`.
+See [1.0.5 release verification](RELEASE_1.0.5.md) for the current release. The 1.0.4 backport
+artifact hashes, native checks, real save/client runs and tested Sodium combinations are recorded in `build/neoforge-backport/report.json`, `validation.md` and `SHA256SUMS.txt`.
 Graphical coverage is tracked separately from class transformation. Live runs freeze their artifacts
 and use disposable copied worlds; installed instances and user saves are not edited.
 

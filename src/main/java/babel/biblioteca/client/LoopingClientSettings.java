@@ -10,7 +10,6 @@ import net.minecraft.client.OptionInstance;
 *///?}
 
 import net.minecraft.client.Options;
-import net.minecraft.util.Mth;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -74,7 +73,7 @@ public final class LoopingClientSettings {
 
     public static void setPreloadSections(int value) {
         preloadSections();
-        preloadSections = Mth.clamp(value, MIN_PRELOAD_SECTIONS, MAX_PRELOAD_SECTIONS);
+        preloadSections = clampPreload(value);
         loaded = true;
         save();
     }
@@ -144,6 +143,10 @@ public final class LoopingClientSettings {
         return java.util.Objects.requireNonNull(configDirectory, "Client platform has not initialized").resolve(FILE_NAME);
     }
 
+    private static int clampPreload(int value) {
+        return Math.max(MIN_PRELOAD_SECTIONS, Math.min(value, MAX_PRELOAD_SECTIONS));
+    }
+
     private static void load() {
         Path path = file();
         if (!Files.isRegularFile(path)) return;
@@ -152,8 +155,7 @@ public final class LoopingClientSettings {
             JsonObject root = new JsonParser().parse(Files.readString(path, StandardCharsets.UTF_8))
                     .getAsJsonObject();
             if (root.has(PRELOAD_KEY)) {
-                preloadSections = Mth.clamp(root.get(PRELOAD_KEY).getAsInt(),
-                        MIN_PRELOAD_SECTIONS, MAX_PRELOAD_SECTIONS);
+                preloadSections = clampPreload(root.get(PRELOAD_KEY).getAsInt());
             }
             if (root.has("entityMirrors")) entityMirrors = root.get("entityMirrors").getAsBoolean();
             if (root.has("multipleCloudLayers")) multipleCloudLayers = root.get("multipleCloudLayers").getAsBoolean();

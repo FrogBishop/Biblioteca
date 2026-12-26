@@ -26,7 +26,11 @@ public abstract class VoidFogMixin {
 
     @ModifyExpressionValue(
             method = "computeFogColor",
+            //? if >=26.4 {
+            /*at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F"))
+            *///?} else {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"))
+            //?}
     private float biblioteca$noVoidDarkness(
             float original, @Local(argsOnly = true) ClientLevel level) {
         // false (the default) keeps vanilla void fog; true removes its darkening term.

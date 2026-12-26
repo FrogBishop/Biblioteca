@@ -196,7 +196,9 @@ public abstract class SaveLifecycleMixin {
     shutil.copy2(args.eula_file, run_dir / 'eula.txt')
     (run_dir / 'server.properties').write_text('server-ip=127.0.0.1\nserver-port=0\nonline-mode=false\nlevel-name=world\n'
             'view-distance=4\nsimulation-distance=4\nspawn-protection=0\npause-when-empty-seconds=0\nmax-tick-time=60000\n'
-            'level-type=minecraft:flat\ngenerate-structures=false\ngamemode=creative\n', encoding='utf-8')
+            'level-type=minecraft:flat\ngenerate-structures=false\ngamemode=creative\n'
+            'generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},'
+            '{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}]}\n', encoding='utf-8')
     report = {'jar': str(args.jar), 'sha256': digest, 'loader': args.loader, 'minecraft': runtime['minecraft'], 'neoforge': runtime.get('neoforge'), 'results': []}
     for stage in ['write', 'read']:
         record = run_server(args, runtime, run_dir, probe_jar, stage)

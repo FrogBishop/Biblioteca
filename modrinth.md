@@ -2,7 +2,7 @@
 
 **Turn a dimension's vertical space into a loop.**
 
-**Version 1.0.4 · Fabric: 20w14infinite and 1.16.5–26.3 · NeoForge: 1.20.1–26.3**
+**Version 1.0.5 · Fabric: 20w14infinite and 1.16.5–26.4.1 · NeoForge: 1.20.1–26.4.1**
 
 > *"La biblioteca es ilimitada y periódica."* — Jorge Luis Borges, *Ficciones* (1944)
 
@@ -43,16 +43,17 @@ stays in place, so solid blocks can still obstruct a passage through the boundar
 **Fabric and NeoForge are the supported loaders.** The planned Forge port has been cancelled.
 NeoForge support will continue to be maintained and expanded to additional Minecraft versions.
 
-- **Fabric:** Fabric Loader 0.19.5 or newer and Fabric API for your Minecraft version.
-  Supported releases: **1.16.5**, **1.17–1.17.1**, **1.18–1.18.2**, **1.19–1.19.4**, **1.20–1.20.6**, **1.21–1.21.11**, **26.1–26.1.2**, **26.2**, **26.3**.
+- **Fabric:** Install Fabric API for your game version. On 26.4 and 26.4.1 use Fabric Loader
+  **0.20.1** or newer and Fabric API **0.170.1+26.4.1**. Earlier targets require Loader **0.19.5** or newer.
+  Supported releases: **1.16.5**, **1.17–1.17.1**, **1.18–1.18.2**, **1.19–1.19.4**, **1.20–1.20.6**, **1.21–1.21.11**, **26.1–26.1.2**, **26.2**, **26.3**, **26.4–26.4.1**.
 - **Fabric snapshot:** **20w14infinite (20w14∞)** is also supported. Its required API modules are
   already bundled: **do not install the obsolete Fabric API umbrella for this snapshot**.
-- **NeoForge:** separate builds for **1.20.1–1.20.6**, **1.21–1.21.11**, **26.1–26.1.2**, **26.2** and **26.3**.
+- **NeoForge:** separate builds for **1.20.1–1.20.6**, **1.21–1.21.11**, **26.1–26.1.2**, **26.2**, **26.3** and **26.4–26.4.1**.
   These builds require NeoForge for that exact Minecraft version and do not use Fabric API.
 - Java **17 or newer** for 20w14infinite and 1.16.5–1.20.4, **21 or newer** for 1.20.5–1.21.11,
   or **25 or newer** for 26.1 and later. Use Java **21** for NeoForge 1.21.2 with Sodium.
 
-The [NeoForge compatibility guide](https://github.com/FrogBishop/Biblioteca/blob/1.0.4/NEOFORGE_COMPATIBILITY.md)
+The [NeoForge compatibility guide](https://github.com/FrogBishop/Biblioteca/blob/1.0.5/NEOFORGE_COMPATIBILITY.md)
 lists the tested loader versions. Some short-lived Minecraft releases use a beta NeoForge build.
 20w14infinite is Fabric-only.
 
@@ -65,8 +66,8 @@ instance's `mods` folder. Every supported target has its own full and no-render 
 | `biblioteca-<version>+<minecraft>-neoforge.jar` | NeoForge clients and servers; includes the looping world view. |
 | Either filename with `-norender` before `.jar` | Optional alternative without periodic visuals; useful for dedicated servers. |
 
-For example, the 1.0.4 builds for Minecraft 26.3 are `biblioteca-1.0.4+26.3.jar` for Fabric
-and `biblioteca-1.0.4+26.3-neoforge.jar` for NeoForge. The complete JAR is the primary download.
+For example, the 1.0.5 builds for Minecraft 26.4.1 are `biblioteca-1.0.5+26.4.1.jar` for Fabric
+and `biblioteca-1.0.5+26.4.1-neoforge.jar` for NeoForge. The complete JAR is the primary download.
 On CurseForge, the no-render alternative is an Additional File. Modrinth versions in the main
 project contain the complete build; the no-render edition has its own
 [Modrinth project](https://modrinth.com/mod/biblioteca-norender).
@@ -159,13 +160,13 @@ Settings are saved with the world and synchronized to connected players.
 ## Transparency and performance
 
 Biblioteca supports water, stained glass and other translucent terrain on every supported
-version. **Minecraft 26.3** can use its **Improved Transparency** (OIT) option; Biblioteca does
+version. **Minecraft 26.3 through 26.4.1** can use the **Improved Transparency** (OIT) option; Biblioteca does
 not force it on. Earlier versions use sorted transparency automatically.
 
 **On newer GPUs that support OIT, we recommend enabling Improved Transparency for better
-performance.** On 26.3, find it under **Options → Video Settings**.
+performance.** Find it under **Options → Video Settings**.
 
-On earlier versions, if OIT is unavailable, or if you turn the option off on 26.3, Biblioteca uses sorted transparency for the
+On earlier versions, if OIT is unavailable, or if you turn the option off, Biblioteca uses sorted transparency for the
 repeated terrain. You can switch it off on an OIT-capable GPU to compare the two paths. Sorting
 can cost more CPU time, and intersecting translucent faces can still show artifacts that OIT
 handles more accurately.
@@ -190,11 +191,9 @@ it does not generate extra vertical terrain or create duplicate blocks, mobs or 
 **Periodic entity copies** enabled, the same entity may be visible in several vertical layers;
 with it disabled, only its nearest image is drawn.
 
-Version **1.0.4** fixes particles and game events across the boundary, repeated camera sweeps
-on 20w14infinite/1.16.5, and movement history for fast entities. It adds entity copies, multiple
-cloud layers, diagnostics, broader Sodium integration, the Fabric snapshot and older NeoForge
-targets. Existing dimension settings are retained. Falling blocks keep their vanilla timeout;
-ender-pearl drag and lifetime are unchanged.
+Version **1.0.5** adds Fabric and NeoForge builds for Minecraft **26.4** and **26.4.1**, including
+support for Sodium **0.9.4** on both loaders. It also updates the NeoForge builds used for
+Minecraft 1.21.1, 26.1.2, 26.2 and 26.3. Existing worlds keep their saved dimension settings.
 
 When upgrading from versions before **1.0.0**, dimensions that had sky light disabled keep **Disabled**. Other
 dimensions use **Periodic**; select **Vanilla sky** (`hybrid`) if you want ordinary daylight above
@@ -212,7 +211,7 @@ for the older boolean command table.
 
 **Sodium is optional.** Integration covers selected releases across supported Fabric and NeoForge
 targets, including the Fabric 1.16.5 startup fix. See the
-[exact compatibility matrix](https://github.com/FrogBishop/Biblioteca/blob/1.0.4/SODIUM_COMPATIBILITY.md)
+[exact compatibility matrix](https://github.com/FrogBishop/Biblioteca/blob/1.0.5/SODIUM_COMPATIBILITY.md)
 for tested versions and the scope of graphical checks. On **NeoForge 26.3**, install
 **Sodium 0.9.3-beta.1 or newer** if you use Sodium. No Sodium build is selected for 20w14infinite.
 
@@ -229,5 +228,5 @@ height and whether Improved Transparency is enabled.
 [Release history](https://github.com/FrogBishop/Biblioteca/blob/multiversion/CHANGELOG.md)
 
 Author: **FrogBishop**. Inspired by Jorge Luis Borges' *The Library of Babel*.
-Bug fixes and rendering work: DeepSeek-v4.1-flash, GPT-6-Astra. Licensed under
+All project code was generated by generative AI, including DeepSeek v4.1 Flash and GPT 6.3 Astra. Licensed under
 [GPLv3](https://github.com/FrogBishop/Biblioteca/blob/multiversion/LICENSE).

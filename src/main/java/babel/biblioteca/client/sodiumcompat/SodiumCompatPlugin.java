@@ -36,7 +36,8 @@ public final class SodiumCompatPlugin implements IMixinConfigPlugin {
                 case "RendererDraw8Mixin" -> has(node, "render", 8);
                 case "RendererDraw9Mixin" -> has(node, "render", 9);
                 case "RendererDraw10Mixin" -> has(node, "render", 10);
-                case "RendererDraw11Mixin" -> has(node, "render", 11);
+                case "RendererDraw11Mixin" -> hasElevenArgumentDraw(node, Type.OBJECT);
+                case "RendererWaterMaskDrawMixin" -> hasElevenArgumentDraw(node, Type.BOOLEAN);
                 case "FacesMixin" -> has(node, "getVisibleFaces", 6);
                 case "CloudDraw7Mixin" -> has(node, "render", 7);
                 case "CloudDraw6Mixin" -> has(node, "render", 6);
@@ -53,6 +54,12 @@ public final class SodiumCompatPlugin implements IMixinConfigPlugin {
     private static boolean has(ClassNode node, String name, int arguments) {
         for (MethodNode method : node.methods) if (method.name.equals(name) && Type.getArgumentTypes(method.desc).length == arguments) return true;
         return false;
+    }
+    private static boolean hasElevenArgumentDraw(ClassNode node, int lastArgumentSort) {
+        return node.methods.stream().filter(method -> method.name.equals("render"))
+                .map(method -> Type.getArgumentTypes(method.desc))
+                .anyMatch(args -> args.length == 11 && args[5].getSort() == Type.BOOLEAN
+                        && args[10].getSort() == lastArgumentSort);
     }
     @Override public void onLoad(String pkg) {}
     @Override public String getRefMapperConfig() { return null; }
